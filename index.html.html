@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekan Tendik v2 - SRT 2 Samarinda (Laporan &amp; Rekap RHK Wali Asuh)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    .font-tnr {
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    body {
+      font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #fff1f5;
+      color: #2d1f26;
+      margin: 0;
+      padding: 0;
+      font-weight: 600;
+    }
+
+    input, select, textarea { font-weight: 600; }
+    .font-medium { font-weight: 600 !important; }
+    body :is(.text-xs, [class~="text-[10px]"], [class~="text-[10.5px]"], [class~="text-[11px]"], [class~="text-[11.5px]"]) {
+      font-size: 14px !important;
+      line-height: 1.4 !important;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #db2777;
+      outline-offset: 2px;
+    }
+
+    .motif-modern {
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.24) 0, transparent 42%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.07) 0px,
+          rgba(255, 255, 255, 0.07) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+    }
+
+    .motif-card-accent {
+      background-image: radial-gradient(rgba(219, 39, 119, 0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    button, a.btn-link {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    /* Sudut Foto Tegas (Siku 90 Derajat / Tanpa Lengkungan) */
+    .foto-tegas {
+      border-radius: 0 !important;
+      border: 1px solid #0f172a;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Garis ganda khas kop surat resmi */
+    .kop-double-border {
+      border-bottom: 4px double #000 !important;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      .no-print { display: none !important; }
+      body {
+        background: white !important;
+        background-image: none !important;
+        font-size: 12pt !important;
+        color: black !important;
+        margin: 0 !important;
+        font-family: 'Times New Roman', Times, serif !important;
+      }
+      .print-area {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .pdf-card {
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .page-break { page-break-before: always; break-before: page; }
+      .pengesahan-block { page-break-inside: avoid; break-inside: avoid; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      th, td { padding: 6px 8px !important; font-size: 11.5pt !important; }
+      .identitas-cetak td { vertical-align: top; }
+    }
+
+    @media (max-width: 640px) {
+      header { position: relative !important; }
+      #exportArea { overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 via-white to-rose-100 min-h-screen text-slate-900">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-[140] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- MODAL KONFIRMASI KUSTOM (TANPA ALERT/CONFIRM BAWAAN) -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-[135] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-pink-200 max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center text-lg font-extrabold flex-shrink-0">?</div>
+        <div class="space-y-1">
+          <h3 id="confirmTitle" class="text-sm font-extrabold text-slate-900">Konfirmasi</h3>
+          <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line font-semibold"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100">Batal</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 text-white hover:from-pink-600 hover:to-fuchsia-700 shadow">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT KEGIATAN -->
+  <div id="editModal" class="no-print fixed inset-0 z-[125] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-pink-200 max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+        <h3 class="text-sm font-extrabold text-pink-950">✏️ Edit Kegiatan Harian</h3>
+        <button type="button" onclick="tutupModalEdit()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <form onsubmit="simpanEditKegiatan(event)" class="space-y-3">
+        <input type="hidden" id="editId">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal ISO (Shift)</label>
+            <input type="date" id="editIsoDate" required class="w-full text-xs p-2 border border-pink-300 rounded-lg font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Shift Kerja</label>
+            <select id="editShift" class="w-full text-xs p-2 border border-pink-300 rounded-lg bg-white font-semibold">
+              <option value="Shift 1 | 07.00-15.00">Shift 1 | 07.00-15.00</option>
+              <option value="Shift 2 | 15.00-23.00">Shift 2 | 15.00-23.00</option>
+              <option value="Shift 3 | 23.00-07.00">Shift 3 | 23.00-07.00</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Waktu (WITA)</label>
+            <input type="text" id="editWaktu" required class="w-full text-xs p-2 border border-pink-300 rounded-lg font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Teks Tanggal Tampil</label>
+            <input type="text" id="editTanggalTeks" required class="w-full text-xs p-2 border border-pink-300 rounded-lg font-semibold">
+          </div>
+        </div>
+        <div class="p-3 bg-pink-50 rounded-xl border border-pink-200 space-y-1.5">
+          <label class="block text-xs font-extrabold text-pink-950">Identifikasi RHK (Tetap RHK 1–5)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-semibold">
+            <label class="flex items-center gap-2 bg-white p-1.5 rounded border border-pink-100"><input type="checkbox" name="editRhkCheck" value="RHK1" class="accent-pink-600"> RHK 1</label>
+            <label class="flex items-center gap-2 bg-white p-1.5 rounded border border-pink-100"><input type="checkbox" name="editRhkCheck" value="RHK2" class="accent-pink-600"> RHK 2</label>
+            <label class="flex items-center gap-2 bg-white p-1.5 rounded border border-pink-100"><input type="checkbox" name="editRhkCheck" value="RHK3" class="accent-pink-600"> RHK 3</label>
+            <label class="flex items-center gap-2 bg-white p-1.5 rounded border border-pink-100"><input type="checkbox" name="editRhkCheck" value="RHK4" class="accent-pink-600"> RHK 4</label>
+            <label class="flex items-center gap-2 bg-white p-1.5 rounded border border-pink-100 sm:col-span-2"><input type="checkbox" name="editRhkCheck" value="RHK5" class="accent-pink-600"> RHK 5</label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Khusus Kegiatan</label>
+          <select id="editSpecialTag" class="w-full text-xs p-2 border border-pink-300 rounded-lg bg-white font-semibold">
+            <option value="reguler">Reguler (Laporan Harian Wali Asuh)</option>
+            <option value="home_visit">Khusus Home Visit (Kunjungan Rumah — RHK 4)</option>
+            <option value="retret">Khusus Retret (Pelatihan Wali Asuh — RHK 3)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Kegiatan</label>
+          <textarea id="editUraian" rows="4" required class="w-full text-xs p-2.5 border border-pink-300 rounded-lg leading-relaxed font-medium"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ganti Foto Dokumentasi (Opsional)</label>
+          <input type="file" id="editFotoFile" accept="image/*" class="w-full text-xs p-1.5 border border-pink-300 rounded-lg bg-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="tutupModalEdit()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white hover:from-pink-600 hover:to-rose-700 shadow">💾 Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RESTORE BACKUP -->
+  <div id="restoreModal" class="no-print fixed inset-0 z-[125] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-pink-200 max-w-md w-full p-6 space-y-4">
+      <h3 class="text-sm font-extrabold text-pink-950">📂 Pilih Mode Pemulihan Backup (.json)</h3>
+      <p id="restoreSummaryText" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line font-semibold"></p>
+      <div class="space-y-2">
+        <button type="button" id="btnRestoreMerge" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-extrabold shadow">
+          🔀 Gabungkan (Lewati ID yang Sama)
+        </button>
+        <button type="button" id="btnRestoreOverwrite" class="w-full py-2.5 px-4 rounded-xl bg-fuchsia-800 hover:bg-fuchsia-900 text-white font-extrabold shadow">
+          ♻️ Timpa Semua Data Saat Ini
+        </button>
+        <button type="button" onclick="tutupRestoreModal()" class="w-full py-2 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN KOP SURAT -->
+  <div id="settingsModal" class="no-print fixed inset-0 z-[125] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-pink-200 max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+        <h3 class="text-sm font-extrabold text-pink-950">⚙️ Pengaturan Kop Surat (SRT 2 Samarinda)</h3>
+        <button type="button" onclick="tutupModalPengaturan()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Preset Satuan Kerja (Permanen)</label>
+          <select id="presetKopSelect" disabled class="w-full p-2 border border-pink-300 rounded-lg bg-slate-100 font-bold cursor-not-allowed">
+            <option value="samarinda2">SRT 2 Samarinda (Permanen)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Baris 1 Kop</label>
+          <input type="text" id="kopBaris1" readonly class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-semibold cursor-not-allowed">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Baris 2 Kop</label>
+          <input type="text" id="kopBaris2" readonly class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-semibold cursor-not-allowed">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Baris 3 Kop (Provinsi)</label>
+            <input type="text" id="kopBaris3" readonly class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-bold cursor-not-allowed">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lokasi TTD</label>
+            <input type="text" id="kopLokasiTtd" readonly class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-bold cursor-not-allowed">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Alamat Kop</label>
+          <input type="text" id="kopAlamat" readonly class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-semibold cursor-not-allowed">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Email &amp; Telepon Kop</label>
+          <input type="text" id="kopKontak" readonly class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-semibold cursor-not-allowed">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="tutupModalPengaturan()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700">Tutup</button>
+        <button type="button" onclick="simpanPengaturanKop()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW DOKUMEN RHK -->
+  <div id="previewModal" class="no-print fixed inset-0 z-[125] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-pink-200 max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 text-white flex items-center justify-between gap-2">
+        <h3 id="previewModalTitle" class="text-sm font-extrabold">👁️ Pratinjau Dokumen RHK</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="previewPrintBtn" class="bg-white text-pink-900 hover:bg-pink-50 px-3 py-1.5 rounded-lg text-xs font-extrabold">🖨️ Cetak PDF</button>
+          <button type="button" id="previewWordBtn" class="bg-pink-950/40 hover:bg-pink-950/60 text-white border border-white/30 px-3 py-1.5 rounded-lg text-xs font-extrabold">📝 Word (.doc)</button>
+          <button type="button" onclick="tutupModalPreview()" class="text-white/90 hover:text-white px-2 py-1 rounded-lg">✕</button>
+        </div>
+      </div>
+      <iframe id="previewIframe" class="w-full flex-1 bg-slate-100 border-0" title="Pratinjau Dokumen RHK"></iframe>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="no-print motif-modern bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 text-white p-4 sticky top-0 z-50 shadow-lg border-b border-white/40">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center font-extrabold text-lg shadow-inner border border-white/50 text-white">
+          WA
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base md:text-lg font-extrabold tracking-wide drop-shadow-sm">Rekan Tendik v2 — SRT 2 Samarinda</h1>
+            <span class="text-[10px] bg-white/25 px-2 py-0.5 rounded-full font-extrabold border border-white/40">Laporan Tiga Shift</span>
+          </div>
+          <p class="text-[11px] md:text-xs text-pink-50 font-semibold">Portal Laporan Harian SKP &amp; Rekap 5 RHK Wali Asuh • Samarinda, Kaltim • WITA</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="statusStorage" class="text-[11px] bg-pink-950/35 text-white px-3 py-1.5 rounded-lg border border-white/30 font-bold">
+          💾 IndexedDB Aktif
+        </span>
+        <span id="badgeBackupReminder" class="text-[11px] bg-white/95 text-pink-900 px-3 py-1.5 rounded-lg font-extrabold shadow-sm">
+          🕒 Cek Backup...
+        </span>
+        <button type="button" onclick="bukaModalPengaturan()" class="bg-white/20 hover:bg-white/30 text-white border border-white/40 px-3 py-2 rounded-lg">
+          ⚙️ Pengaturan Kop Surat
+        </button>
+        <button type="button" onclick="hapusSemua()" class="bg-rose-800 hover:bg-rose-900 text-white px-3 py-2 rounded-lg shadow">
+          🗑️ Hapus Shift
+        </button>
+        <button type="button" onclick="downloadWord()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg shadow">
+          📄 Word (.doc)
+        </button>
+        <button type="button" onclick="window.print()" class="bg-white hover:bg-pink-50 text-pink-900 px-4 py-2 rounded-lg shadow font-extrabold">
+          🖨️ Cetak PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- PANEL BACKUP LAPTOP -->
+    <section class="no-print motif-card-accent bg-white/95 p-4 md:p-5 rounded-2xl shadow-sm border-2 border-pink-200 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1 max-w-2xl">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold uppercase tracking-wide text-pink-900 bg-pink-100 px-2.5 py-0.5 rounded-full border border-pink-300">
+            💻 Penyimpanan Ganda: IndexedDB + Backup Laptop (.json)
+          </span>
+          <span id="badgeAutoSaveFile" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+            ⚪ File Laptop Belum Terhubung
+          </span>
+        </div>
+        <p class="text-xs text-slate-700 leading-relaxed font-semibold">
+          Data tersimpan aman di <strong>IndexedDB</strong> (dengan transaksi terjamin + antrean anti-bentrok) dan dapat disinkronkan otomatis ke file <code class="bg-pink-50 text-pink-900 px-1 rounded">.json</code> di laptop agar aman sebelum rekap bulanan 5 RHK selesai.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btnHubungkanFileLaptop" onclick="hubungkanFileLaptop()" class="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white px-3.5 py-2 rounded-xl font-extrabold shadow">
+          🔗 Konek Auto-Save
+        </button>
+        <button type="button" onclick="unduhBackupLaptop()" class="bg-fuchsia-700 hover:bg-fuchsia-800 text-white px-3.5 py-2 rounded-xl font-extrabold shadow">
+          💾 Simpan Cadangan (.json)
+        </button>
+        <label class="cursor-pointer inline-flex items-center justify-center gap-1 bg-white hover:bg-pink-50 text-pink-900 border-2 border-pink-300 px-3.5 py-2 rounded-xl font-extrabold shadow-sm">
+          📂 Pulihkan (.json)
+          <input type="file" id="inputRestoreFile" accept=".json,application/json" onchange="pilihFileRestore(this)" class="hidden">
+        </label>
+      </div>
+    </section>
+
+    <!-- GRID INPUT: PROFIL/SHIFT & FORM KEGIATAN -->
+    <div class="no-print grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- KOLOM 1: PROFIL & SHIFT -->
+      <section class="bg-white p-5 rounded-2xl shadow-sm border-2 border-pink-200 space-y-4">
+        <h2 class="text-sm font-extrabold text-pink-950 pb-2 border-b border-pink-100 flex items-center justify-between">
+          <span>🪪 Profil Wali Asuh &amp; Shift Kerja</span>
+          <span class="text-[10px] bg-pink-100 text-pink-900 px-2 py-0.5 rounded-full font-extrabold">WITA</span>
+        </h2>
+
+        <div class="p-3 bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl border border-pink-200 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label class="block text-xs font-extrabold text-pink-950">👩‍💼 Identitas Pegawai</label>
+            <span class="text-[10px] bg-gradient-to-r from-pink-500 to-rose-600 text-white px-2 py-0.5 rounded-full font-bold">✏️ Bisa Diedit</span>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Nama Lengkap &amp; Gelar</label>
+              <input type="text" id="inpNama" value="Kurnia Lailatul Qodrifia, S.Pd" oninput="jadwalkanSimpanProfil()" placeholder="Isi Nama Wali Asuh..." class="w-full text-xs p-2 border border-pink-300 rounded-lg bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-0.5">NIP / NI PPPK</label>
+              <input type="text" id="inpNip" value="200311152026212001" oninput="jadwalkanSimpanProfil()" placeholder="Isi NIP / NI PPPK..." class="w-full text-xs p-2 border border-pink-300 rounded-lg bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Jabatan</label>
+              <textarea id="inpJabatan" rows="2" oninput="jadwalkanSimpanProfil()" placeholder="Wali Asuh" class="w-full text-xs p-2 border border-pink-300 rounded-lg bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400 resize-y">Wali Asuh</textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Unit Kerja (Permanen)</label>
+              <input type="text" id="inpUnitKerja" value="SRT 2 Samarinda" readonly class="w-full text-xs p-2 border border-pink-200 rounded-lg bg-slate-100 font-bold text-slate-700 cursor-not-allowed">
+            </div>
+          </div>
+          <p class="text-[10px] text-pink-900 font-medium italic">Perubahan profil otomatis disimpan dengan debounce 500ms agar bebas bug.</p>
+        </div>
+
+        <div class="p-3 bg-rose-50/80 rounded-xl border border-rose-200 space-y-2">
+          <label class="block text-xs font-extrabold text-pink-950">📄 Mode Halaman Kerja Bawah (Pendahuluan)</label>
+          <select id="modeHalamanKerja" onchange="ubahModeHalamanKerja()" class="w-full text-xs p-2 border border-rose-300 rounded-lg bg-white font-bold text-slate-800">
+            <option value="reguler">Reguler — Laporan Kegiatan Harian SKP (RHK 1–5)</option>
+            <option value="home_visit">Khusus Home Visit (Kunjungan Rumah — RHK 4)</option>
+            <option value="retret">Khusus Retret (Pelatihan Wali Asuh — RHK 3)</option>
+          </select>
+          <p class="text-[10.5px] text-pink-900 leading-snug font-medium">
+            Otomatis mengganti <strong>Judul, Pendahuluan, Tujuan, Ruang Lingkup &amp; Dasar Hukum</strong> di lembar kerja bawah sesuai jenis laporan.
+          </p>
+        </div>
+
+        <div class="p-3 bg-pink-50 rounded-xl border border-pink-300 space-y-2.5">
+          <label class="block text-xs font-extrabold text-pink-950">🕒 Tanggal Mulai &amp; Pilih Shift Kerja *</label>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Mulai Tugas (Hari ke-1)</label>
+            <input type="date" id="shiftTanggalMulai" onchange="ubahPeriodeShift()" class="w-full text-xs p-2 border border-pink-400 rounded-lg bg-white font-bold text-slate-800">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Shift Kerja</label>
+            <select id="shiftPilihan" onchange="ubahPeriodeShift()" class="w-full text-xs p-2 border border-pink-400 rounded-lg bg-white font-bold text-slate-800">
+              <option value="Shift 1 | 07.00-15.00">Shift 1 | 07.00-15.00</option>
+              <option value="Shift 2 | 15.00-23.00">Shift 2 | 15.00-23.00</option>
+              <option value="Shift 3 | 23.00-07.00" selected>Shift 3 | 23.00-07.00 (Otomatis 2 Tanggal)</option>
+            </select>
+          </div>
+          <div id="infoShift3" class="p-2 bg-pink-100 border border-pink-300 rounded-lg text-[10.5px] text-pink-950 leading-relaxed font-semibold">
+            ℹ️ <strong>Mode Shift 3 Aktif:</strong> Jam lintas malam otomatis tertulis <i>"berlanjut [tanggal berikutnya]"</i>, dan jam <b>00.00–07.00</b> masuk <b>H+1</b>.
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <div class="p-2.5 bg-pink-50/70 border border-pink-200 rounded-xl space-y-1">
+            <label class="block text-xs font-extrabold text-pink-950">📅 Tanggal Tanda Tangan Harian</label>
+            <input type="text" id="inpTglTtd" value="" onchange="simpanPengaturanVisual()" placeholder="Contoh: 31 Desember 2026" class="w-full text-xs p-2 border border-pink-300 rounded-lg bg-white font-bold text-pink-950">
+            <p class="text-[10px] text-pink-900 font-semibold italic">Tercetak: "<span id="lblLokasiTtdPreview">Samarinda</span>, [Tanggal TTD]"</p>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-xl border border-pink-100 space-y-2.5">
+            <h3 class="text-xs font-extrabold text-slate-800">🖼️ Logo &amp; Scan TTD</h3>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">1. Logo Kemensos (Kiri)</label>
+              <input type="file" accept="image/*" onchange="uploadGambarVisual(this, 'logoKemensos')" class="w-full text-[11px] p-1 border border-slate-300 rounded-lg bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">2. Logo Sekolah Rakyat (Kanan)</label>
+              <input type="file" accept="image/*" onchange="uploadGambarVisual(this, 'logoSR')" class="w-full text-[11px] p-1 border border-slate-300 rounded-lg bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">3. Scan TTD (PNG Transparan)</label>
+              <input type="file" accept="image/*" onchange="uploadGambarVisual(this, 'ttdPetugas')" class="w-full text-[11px] p-1 border border-slate-300 rounded-lg bg-white">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KOLOM 2 & 3: FORM INPUT KEGIATAN -->
+      <section class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border-2 border-pink-200 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-pink-100">
+          <h2 class="text-sm font-extrabold text-pink-950">➕ Input Kegiatan &amp; Dokumentasi Shift Wali Asuh</h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-pink-50 text-pink-950 border border-pink-300 px-2.5 py-1 rounded-full cursor-pointer">
+              <input type="checkbox" id="toggleWatermark" onchange="simpanToggleWatermark()" class="accent-pink-600">
+              Cap Watermark Tanggal/Shift
+            </label>
+            <span id="badgePeriodeAktif" class="text-[11px] bg-pink-100 text-pink-900 px-2.5 py-0.5 rounded-full font-extrabold">Shift 3</span>
+          </div>
+        </div>
+
+        <form onsubmit="tambahKegiatan(event)" class="space-y-4">
+          <div class="p-3 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-300 space-y-1.5">
+            <label class="block text-xs font-extrabold text-pink-950">📸 Upload Foto Dokumentasi Kegiatan (Multi-Foto) *</label>
+            <input type="file" id="inputFoto" accept="image/*" multiple required class="w-full text-xs p-1.5 border border-pink-300 rounded-lg bg-white font-semibold">
+            <p class="text-[10px] text-pink-900 font-semibold">Foto otomatis dikompresi (maxWidth 850, quality 0.85) dan disimpan ke IndexedDB.</p>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-xl border border-pink-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-xs font-extrabold text-slate-800">🎯 Identifikasi RHK Kegiatan (Tetap 5 RHK Utama) *</label>
+              <span class="text-[10px] bg-pink-100 text-pink-900 px-2 py-0.5 rounded-full font-bold">Home Visit → RHK 4 • Retret → RHK 3</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-semibold">
+              <label class="flex items-start gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-pink-50">
+                <input type="checkbox" name="rhkCheck" value="RHK1" class="mt-0.5 accent-pink-600">
+                <span><strong class="text-pink-900">RHK 1:</strong> Bimbingan dan Pengajaran Peserta Didik</span>
+              </label>
+              <label class="flex items-start gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-pink-50">
+                <input type="checkbox" name="rhkCheck" value="RHK2" class="mt-0.5 accent-pink-600">
+                <span><strong class="text-pink-900">RHK 2:</strong> Kemandirian Peserta Didik &amp; Pendampingan</span>
+              </label>
+              <label class="flex items-start gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-pink-50">
+                <input type="checkbox" name="rhkCheck" value="RHK3" checked class="mt-0.5 accent-pink-600">
+                <span><strong class="text-pink-900">RHK 3:</strong> Pendampingan Ibadah, Belajar &amp; Aktivitas Sehari-hari <em class="text-rose-700 font-bold">(termasuk Retret)</em></span>
+              </label>
+              <label class="flex items-start gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-pink-50">
+                <input type="checkbox" name="rhkCheck" value="RHK4" class="mt-0.5 accent-pink-600">
+                <span><strong class="text-pink-900">RHK 4:</strong> Bimbingan Spiritual, Emosional &amp; Kesehatan <em class="text-fuchsia-700 font-bold">(termasuk Home Visit)</em></span>
+              </label>
+              <label class="flex items-start gap-2 p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-pink-50 md:col-span-2">
+                <input type="checkbox" name="rhkCheck" value="RHK5" class="mt-0.5 accent-pink-600">
+                <span><strong class="text-pink-900">RHK 5:</strong> Pendampingan Peserta Didik Berkebutuhan Khusus</span>
+              </label>
+            </div>
+
+            <div class="pt-1.5 border-t border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-extrabold text-slate-700">Keterangan Khusus:</span>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-300 cursor-pointer hover:bg-slate-50 font-semibold">
+                <input type="radio" name="specialTag" value="reguler" checked onchange="sinkronSpecialTag(this.value)" class="accent-pink-600"> Reguler
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-pink-50 text-pink-900 px-2.5 py-1 rounded-lg border border-pink-300 cursor-pointer hover:bg-pink-100 font-bold">
+                <input type="radio" name="specialTag" value="home_visit" onchange="sinkronSpecialTag(this.value)" class="accent-pink-600"> 🏠 Khusus Home Visit (RHK 4)
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-900 px-2.5 py-1 rounded-lg border border-rose-300 cursor-pointer hover:bg-rose-100 font-bold">
+                <input type="radio" name="specialTag" value="retret" onchange="sinkronSpecialTag(this.value)" class="accent-rose-600"> 🏕️ Khusus Retret Wali Asuh (RHK 3)
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rentang Jam Kegiatan (WITA) *</label>
+              <input type="text" id="inputWaktu" oninput="previewTanggalOtomatis()" placeholder="Contoh: 23.00-23.30 atau 08.00-12.00" required class="w-full text-xs p-2.5 border border-slate-300 rounded-lg font-extrabold text-pink-950 bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Deteksi Tanggal Otomatis (Bisa Diedit)</label>
+              <input type="text" id="inputTanggalTeks" required class="w-full text-xs p-2.5 border border-pink-300 rounded-lg font-bold text-pink-950 bg-pink-50/70">
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-xs font-extrabold text-pink-950">📌 Template Kegiatan Wali Asuh (Siklus 3 Shift)</label>
+              <button type="button" onclick="simpanTemplateKustom()" class="text-[11px] bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 px-2.5 py-1 rounded-lg font-extrabold">
+                + Simpan Uraian Jadi Template
+              </button>
+            </div>
+            <select id="selectTemplate" onchange="pilihTemplate(this.value)" class="w-full text-xs p-2 border border-pink-200 rounded-lg bg-white font-semibold"></select>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Pilih template yang sesuai kegiatan yang benar-benar dilakukan. Sesuaikan jam dan uraian sebelum menyimpan laporan.</p>
+            <div id="customTemplateChips" class="flex flex-wrap gap-1.5"></div>
+
+            <div>
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
+                <label class="block text-xs font-bold text-slate-700">Uraian Kegiatan (Judul Baris 1 &amp; Deskripsi Baris 2) *</label>
+                <button type="button" id="btnParaphrase" onclick="parafraseLokal(event)" class="text-xs bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg shadow">
+                  ✨ Rapikan Uraian (Lokal)
+                </button>
+              </div>
+              <textarea id="inputUraian" rows="4" placeholder="Tulis catatan singkat sesuai kegiatan yang benar-benar dilakukan, misalnya: makan bersama siswa. Parafrase lokal akan menyesuaikan dengan jam dan siklus shift." required class="w-full text-xs p-2.5 border border-slate-300 rounded-lg bg-white leading-relaxed font-medium"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700 text-white text-xs font-extrabold px-6 py-2.5 rounded-xl shadow-md">
+              + Tambahkan ke Tabel Laporan Shift Ini
+            </button>
+          </div>
+        </form>
+
+        <!-- GALERI DOKUMENTASI FOTO -->
+        <div class="pt-4 border-t border-pink-100">
+          <div class="flex flex-wrap justify-between items-center mb-2 gap-2">
+            <h3 class="text-xs font-extrabold text-pink-950 flex items-center gap-2">
+              <span>🗂️ Galeri Dokumentasi Foto Kegiatan</span>
+              <span id="counterArsip" class="text-[10px] bg-pink-100 text-pink-900 px-2 py-0.5 rounded-full font-extrabold">0 Foto</span>
+            </h3>
+            <button type="button" onclick="downloadFotoZip()" class="bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">
+              📦 Download Semua Foto (Zip per Hari)
+            </button>
+          </div>
+          <div id="galeriArsipContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-52 overflow-y-auto p-2 bg-pink-50/50 rounded-xl border border-pink-200">
+            <p class="col-span-full text-center text-xs text-slate-400 italic py-4">Belum ada foto kegiatan ditambahkan.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL REKAP BULANAN & MATRIKS 5 RHK -->
+    <section class="no-print motif-modern bg-gradient-to-br from-pink-600 via-rose-600 to-fuchsia-800 text-white p-5 md:p-6 rounded-2xl shadow-xl border border-white/30 space-y-5">
+      <div class="flex flex-wrap justify-between items-start md:items-center gap-4 border-b border-white/15 pb-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 bg-white/15 border border-white/30 text-pink-50 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+            📂 PANEL REKAP BULANAN &amp; MATRIKS 5 RHK WALI ASUH
+          </div>
+          <h2 class="text-base md:text-lg font-extrabold tracking-wide text-white">
+            Unduh Laporan Bulanan per RHK — SRT 2 Samarinda
+          </h2>
+          <p class="text-xs text-white/95 font-medium">
+            Tetap 5 RHK utama. Kegiatan <strong>Home Visit</strong> terintegrasi ke RHK 4 dan <strong>Retret Wali Asuh</strong> terintegrasi ke RHK 3, lengkap dengan unduhan laporan khusus terpisah.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-end gap-3 bg-white/10 p-3 rounded-xl border border-white/15">
+          <div>
+            <label class="block text-[10.5px] font-extrabold text-pink-100 uppercase mb-1">🗓️ Bulan Rekap</label>
+            <input type="month" id="rekapBulanFilter" onchange="updateRekapRHKPanel()" class="text-xs p-2 rounded-lg bg-white text-slate-900 font-bold border border-pink-300">
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-extrabold text-pink-100 uppercase mb-1">✍️ TTD Akhir Bulan</label>
+            <input type="text" id="rekapTglTtd" placeholder="Contoh: 31 Desember 2026" class="text-xs p-2 rounded-lg bg-white text-slate-900 font-bold border border-pink-300 w-40">
+          </div>
+          <button type="button" onclick="exportRekapCSV()" class="bg-white hover:bg-pink-50 text-pink-950 px-3 py-2 rounded-lg font-extrabold shadow">
+            📊 Ekspor CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white/10 rounded-xl border border-white/15 p-3.5 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold text-pink-50">📋 Matriks Kelengkapan Bulanan per RHK</span>
+          <span id="matriksWarningBadge" class="text-[11px] font-bold text-pink-100"></span>
+        </div>
+        <table class="w-full text-xs border-collapse text-left">
+          <thead>
+            <tr class="border-b border-white/20 text-pink-100">
+              <th class="py-1.5 px-2 font-extrabold">RHK</th>
+              <th class="py-1.5 px-2 font-extrabold">Uraian RHK</th>
+              <th class="py-1.5 px-2 text-center font-extrabold">Jumlah</th>
+              <th class="py-1.5 px-2 text-center font-extrabold">Tanggal Unik</th>
+              <th class="py-1.5 px-2 text-center font-extrabold">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMatriksRHK" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <div id="gridRekapRHK" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- AREA DOKUMEN CETAK PDF & WORD (TIMES NEW ROMAN) -->
+    <div id="exportArea" class="print-area space-y-6 font-tnr text-slate-900 text-[12pt]">
+      <!-- HALAMAN 1: KOP & PENDAHULUAN -->
+      <div class="pdf-card bg-white p-6 md:p-10 rounded-2xl shadow-sm border-2 border-pink-200">
+        <div id="kopSuratContainer1"></div>
+
+        <div class="text-center my-5">
+          <h1 id="docJudulUtama" class="font-bold text-[13.5pt] uppercase leading-snug">LAPORAN KEGIATAN HARIAN SKP</h1>
+          <h2 id="docSubJudulSatuan" class="font-bold text-[12.5pt] uppercase leading-snug">SRT 2 SAMARINDA</h2>
+          <p id="docBadgeModeKhusus" class="text-[11pt] italic font-semibold mt-1 hidden"></p>
+        </div>
+
+        <div id="docNarasiContainer" class="space-y-3.5 text-[11.5pt] leading-[1.55] text-justify font-tnr"></div>
+      </div>
+
+      <!-- HALAMAN 2+: TABEL LAPORAN HARIAN & PENGESAHAN -->
+      <div class="page-break pdf-card bg-white p-6 md:p-10 rounded-2xl shadow-sm border-2 border-pink-200">
+        <div id="kopSuratContainer2"></div>
+
+        <div class="text-center mb-4">
+          <div id="docHeaderTabel" class="font-bold text-[13pt] uppercase">LAPORAN KEGIATAN HARIAN SKP</div>
+          <div id="docPeriodeShift" class="text-[11pt] font-semibold mt-0.5">Periode: Shift 3 | 23.00-07.00</div>
+        </div>
+
+        <table class="w-full text-[11.5pt] mb-4 border-collapse font-tnr" style="border: none;">
+          <tr>
+            <td style="border: none; width: 150px; padding: 2px 0; font-weight: bold;">Nama</td>
+            <td style="border: none; width: 15px; padding: 2px 0;">:</td>
+            <td id="docNamaPetugas" style="border: none; padding: 2px 0; font-weight: bold;">Kurnia Lailatul Qodrifia, S.Pd</td>
+          </tr>
+          <tr>
+            <td style="border: none; padding: 2px 0; font-weight: bold;">NIP</td>
+            <td style="border: none; padding: 2px 0;">:</td>
+            <td id="docNipPetugas" style="border: none; padding: 2px 0;">200311152026212001</td>
+          </tr>
+          <tr>
+            <td style="border: none; padding: 2px 0; font-weight: bold;">Jabatan</td>
+            <td style="border: none; padding: 2px 0;">:</td>
+            <td id="docJabatanPetugas" style="border: none; padding: 2px 0;">Wali Asuh</td>
+          </tr>
+          <tr>
+            <td style="border: none; padding: 2px 0; font-weight: bold;">Instansi</td>
+            <td style="border: none; padding: 2px 0;">:</td>
+            <td style="border: none; padding: 2px 0;">Kementerian Sosial Republik Indonesia</td>
+          </tr>
+          <tr>
+            <td style="border: none; padding: 2px 0; font-weight: bold;">Unit Kerja</td>
+            <td style="border: none; padding: 2px 0;">:</td>
+            <td id="docUnitKerja" style="border: none; padding: 2px 0;">SRT 2 Samarinda</td>
+          </tr>
+        </table>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-[11pt] border border-slate-900 border-collapse mb-6 font-tnr">
+            <thead>
+              <tr class="bg-slate-100 text-slate-900 font-bold">
+                <th class="border border-slate-900 p-2 text-center" style="width: 5%;">NO</th>
+                <th class="border border-slate-900 p-2 text-left" style="width: 22%;">IDENTIFIKASI RHK</th>
+                <th class="border border-slate-900 p-2 text-center" style="width: 18%;">TANGGAL / WAKTU</th>
+                <th class="border border-slate-900 p-2 text-left" style="width: 29%;">URAIAN KEGIATAN</th>
+                <th class="border border-slate-900 p-2 text-center" style="width: 20%;">DOKUMENTASI</th>
+                <th class="border border-slate-900 p-2 text-center no-print font-sans" style="width: 82px;">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLaporan"></tbody>
+          </table>
+        </div>
+
+        <div class="pengesahan-block pt-4 font-tnr text-[11.5pt]">
+          <table class="w-full border-collapse" style="border: none;">
+            <tr>
+              <td style="border: none; width: 55%;"></td>
+              <td style="border: none; width: 45%; text-align: center;">
+                <p id="docLokasiTglTtd">Samarinda, 31 Desember 2026</p>
+                <p class="font-bold">Yang Membuat Laporan,</p>
+                <div class="h-24 flex items-center justify-center my-1">
+                  <img id="imgTtdDokumen" class="max-h-20 max-w-[180px] object-contain mx-auto hidden" alt="Tanda Tangan Petugas">
+                </div>
+                <p id="docTtdNama" class="font-bold underline">Kurnia Lailatul Qodrifia, S.Pd</p>
+                <p id="docTtdNip">NIP. 200311152026212001</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 0. TOAST & KONFIRMASI KUSTOM
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const palette = {
+        success: "bg-pink-700 text-white border-pink-400",
+        error: "bg-rose-800 text-white border-rose-400",
+        warning: "bg-fuchsia-700 text-white border-fuchsia-300",
+        info: "bg-slate-900 text-white border-pink-400"
+      };
+      toast.className = `pointer-events-auto p-3 rounded-xl shadow-lg border text-xs font-bold leading-relaxed transition-all duration-300 ${palette[type] || palette.info}`;
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function showConfirm(message, title = "Konfirmasi") {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        document.getElementById("confirmTitle").innerText = title;
+        document.getElementById("confirmMessage").innerText = message;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+        const finish = (val) => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(val);
+        };
+        okBtn.onclick = () => finish(true);
+        cancelBtn.onclick = () => finish(false);
+      });
+    }
+
+    // =========================================================================
+    // 1. MASTER KOP PERMANEN (SRT 2 SAMARINDA), PROFIL DEFAULT & 5 RHK
+    // =========================================================================
+    const PRESET_KOP = {
+      samarinda2: {
+        preset: "samarinda2",
+        baris1: "KEMENTERIAN SOSIAL REPUBLIK INDONESIA",
+        baris2: "Sekolah Rakyat Terintegrasi 2 Samarinda",
+        baris3: "Provinsi Kalimantan Timur",
+        satuan: "SRT 2 Samarinda",
+        unitKerja: "SRT 2 Samarinda",
+        alamat: "Kota Samarinda Prov. Kalimantan Timur",
+        email: "sekolahrakyatsamarinda@gmail.com",
+        telp: "085705026419",
+        kontak: "Email : sekolahrakyatsamarinda@gmail.com Telp. 085705026419",
+        lokasiTtd: "Samarinda"
+      }
+    };
+
+    const DEFAULT_PROFIL = {
+      nama: "Kurnia Lailatul Qodrifia, S.Pd",
+      nip: "200311152026212001",
+      jabatan: "Wali Asuh"
+    };
+
+    const NARASI_HALAMAN_KERJA = {
+      reguler: {
+        judul: "LAPORAN KEGIATAN HARIAN SKP",
+        badge: "",
+        pendahuluan: [
+          "Sebagai bentuk pelaksanaan tugas wali asuh di SRT 2 Samarinda, pendampingan harian disusun dengan memadukan seluruh Rencana Hasil Kerja (RHK). RHK 1 mencakup bimbingan belajar dan penyelesaian tugas; RHK 2 membina kemandirian, keteraturan, serta tanggung jawab atas diri dan lingkungan asrama; RHK 3 menjadi kerangka pendampingan ibadah, belajar, dan aktivitas sehari-hari (termasuk kegiatan khusus Retret/Pelatihan Wali Asuh); RHK 4 mencakup bimbingan spiritual dan emosional serta pembiasaan hidup sehat (termasuk kegiatan khusus Home Visit); dan RHK 5 mencakup bantuan individual seperlunya bagi peserta didik berkebutuhan khusus."
+        ],
+        tujuan: [
+          "Laporan ini mendokumentasikan kegiatan harian wali asuh secara akuntabel sebagai bahan pemantauan pendampingan, penguatan kedisiplinan dan kemandirian, dukungan belajar, serta pemenuhan kebutuhan spiritual, emosional, dan kesehatan peserta didik."
+        ],
+        ruangLingkup: [
+          "Bimbingan dan pengajaran, belajar sore/malam, tugas akademik, dan media edukasi (RHK 1).",
+          "Pembiasaan kemandirian, merapikan tempat tidur/pakaian, dan kebersihan kamar (RHK 2).",
+          "Pendampingan ibadah, doa, makan bersama, rutinitas harian, serta penguatan kapasitas/Retret Wali Asuh (RHK 3).",
+          "Bimbingan spiritual, dukungan emosional, PHBS, kesehatan, serta kunjungan rumah/Home Visit (RHK 4).",
+          "Pendampingan individual peserta didik berkebutuhan khusus secara proporsional (RHK 5)."
+        ],
+        dasarHukum: [
+          "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 Pasal 31.",
+          "Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan.",
+          "Peraturan Pemerintah Nomor 44 Tahun 2017 tentang Pengasuhan Anak.",
+          "Pedoman Teknis Penyelenggaraan Sekolah Rakyat Kementerian Sosial Republik Indonesia."
+        ]
+      },
+      home_visit: {
+        judul: "LAPORAN KHUSUS HOME VISIT (KUNJUNGAN RUMAH PESERTA DIDIK)",
+        badge: "Integrasi Kinerja: RHK 4 — Bimbingan Spiritual, Emosional & Kesehatan",
+        pendahuluan: [
+          "Home Visit (kunjungan rumah) merupakan bagian dari layanan pengasuhan dan pendampingan peserta didik SRT 2 Samarinda yang diintegrasikan ke dalam RHK 4 (Bimbingan Spiritual, Emosional & Kesehatan). Kegiatan ini dilaksanakan untuk memperoleh gambaran utuh mengenai kondisi keluarga, lingkungan sosial, kesejahteraan emosional, serta dukungan kesehatan peserta didik di luar asrama.",
+          "Melalui komunikasi langsung bersama orang tua atau wali peserta didik, Wali Asuh dapat menyelaraskan pola pengasuhan antara rumah dan asrama, mengidentifikasi kebutuhan pendampingan khusus seperti adaptasi atau homesick, serta memperkuat sinergi keberlanjutan pendidikan anak."
+        ],
+        tujuan: [
+          "Memantau kondisi sosial-ekonomi, lingkungan tempat tinggal, dan kesiapan keluarga peserta didik.",
+          "Membangun komunikasi aktif dan kemitraan pengasuhan antara Wali Asuh dan orang tua/wali.",
+          "Mengidentifikasi faktor emosional, psikologis, maupun kesehatan yang memengaruhi perkembangan anak di asrama.",
+          "Menyusun tindak lanjut pendampingan yang empatik, tepat sasaran, dan menjaga privasi keluarga."
+        ],
+        ruangLingkup: [
+          "Koordinasi dan konfirmasi jadwal kunjungan rumah bersama pihak sekolah dan orang tua/wali.",
+          "Pelaksanaan wawancara suportif terkait kondisi kesehatan, kebiasaan, dan dukungan belajar anak di rumah.",
+          "Observasi lingkungan tempat tinggal peserta didik secara santun dan menjaga kerahasiaan data keluarga.",
+          "Pencatatan hasil kunjungan serta rekomendasi tindak lanjut pendampingan di asrama (RHK 4)."
+        ],
+        dasarHukum: [
+          "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 Pasal 31.",
+          "Peraturan Pemerintah Nomor 44 Tahun 2017 tentang Pengasuhan Anak.",
+          "Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan.",
+          "Pedoman Teknis Penyelenggaraan Sekolah Rakyat Kementerian Sosial Republik Indonesia."
+        ]
+      },
+      retret: {
+        judul: "LAPORAN KHUSUS RETRET / PELATIHAN PENGUATAN WALI ASUH",
+        badge: "Integrasi Kinerja: RHK 3 — Pendampingan Ibadah, Belajar & Aktivitas Sehari-hari",
+        pendahuluan: [
+          "Retret atau pelatihan penguatan kapasitas Wali Asuh merupakan program pembinaan sumber daya manusia di lingkungan Sekolah Rakyat di bawah Kementerian Sosial yang diintegrasikan ke dalam RHK 3 (Pendampingan Ibadah, Belajar & Aktivitas Sehari-hari). Kegiatan ini bertujuan menyegarkan semangat pengabdian, memperdalam nilai keteladanan, serta meningkatkan kompetensi praktis dalam mendampingi rutinitas peserta didik.",
+          "Melalui rangkaian sesi pelatihan, refleksi, diskusi kasus pengasuhan, dan kerja sama tim, Wali Asuh dibekali strategi pendampingan yang humanis, disiplin, serta selaras dengan visi pendidikan berasrama SRT 2 Samarinda."
+        ],
+        tujuan: [
+          "Meningkatkan kompetensi pedagogik, sosial, dan manajerial Wali Asuh dalam pengasuhan berasrama.",
+          "Memperkuat ketahanan mental, karakter keteladanan, serta soliditas tim antarpetugas shift.",
+          "Menyelaraskan standar operasional pendampingan ibadah, belajar, makan bersama, dan kedisiplinan harian.",
+          "Mendokumentasikan keikutsertaan dan rencana tindak lanjut hasil pelatihan secara akuntabel (RHK 3)."
+        ],
+        ruangLingkup: [
+          "Keikutsertaan aktif pada sesi materi pengasuhan, komunikasi efektif, dan manajemen asrama.",
+          "Diskusi studi kasus serta simulasi penanganan dinamika keseharian peserta didik.",
+          "Kegiatan refleksi karakter, pembinaan disiplin, dan penguatan kerja sama tim (team building).",
+          "Penerapan hasil retret/pelatihan ke dalam jadwal pendampingan harian di SRT 2 Samarinda."
+        ],
+        dasarHukum: [
+          "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 Pasal 31.",
+          "Peraturan Pemerintah Nomor 44 Tahun 2017 tentang Pengasuhan Anak.",
+          "Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan.",
+          "Pedoman Teknis Penyelenggaraan Sekolah Rakyat Kementerian Sosial Republik Indonesia."
+        ]
+      }
+    };
+
+    const RHK_MAP = {
+      RHK1: {
+        code: "RHK 1",
+        label: "Bimbingan dan Pengajaran Peserta Didik",
+        indikator: "Tersedianya laporan pelaksanaan pendampingan belajar, penyelesaian tugas akademik, dan pembinaan karakter disiplin peserta didik secara terarah dan berkelanjutan.",
+        rencanaAksi: "Melaksanakan bimbingan belajar sore/malam, pendampingan penyelesaian tugas sekolah (PR), dan pembinaan karakter belajar peserta didik.",
+        pendahuluan: [
+          "SRT 2 Samarinda diselenggarakan sebagai satuan pendidikan berasrama yang memadukan pembelajaran formal di kelas dengan pengasuhan serta pembinaan karakter secara utuh.",
+          "Laporan Rencana Hasil Kerja (RHK) 1 ini mendokumentasikan peran Wali Asuh dalam mendampingi proses belajar peserta didik, membantu penyelesaian tugas akademik maupun pekerjaan rumah (PR), membiasakan penggunaan media edukasi secara positif, serta menanamkan karakter disiplin belajar."
+        ],
+        tujuan: [
+          "Mendokumentasikan rangkaian kegiatan bimbingan belajar dan pendampingan penyelesaian tugas peserta didik.",
+          "Menanamkan kebiasaan belajar yang teratur, mandiri, dan penuh tanggung jawab.",
+          "Membantu peserta didik mengatasi kendala belajar melalui pendampingan individual maupun kelompok.",
+          "Memenuhi akuntabilitas pelaksanaan kinerja Wali Asuh kepada Pimpinan SRT 2 Samarinda."
+        ],
+        ruangLingkup: [
+          "Pendampingan belajar mandiri dan belajar kelompok pada jadwal sore/malam.",
+          "Bimbingan penyelesaian tugas sekolah dan pekerjaan rumah (PR).",
+          "Pengawasan pemanfaatan media edukasi secara terarah.",
+          "Pembinaan karakter kedisiplinan dan motivasi belajar."
+        ],
+        pembahasan: "Pelaksanaan bimbingan dan pengajaran menunjukkan partisipasi aktif peserta didik. Tindak lanjut ke depan adalah memetakan peserta didik yang memerlukan pendampingan intensif bersama guru kelas."
+      },
+      RHK2: {
+        code: "RHK 2",
+        label: "Kemandirian Peserta Didik & Pendampingan",
+        indikator: "Tersedianya laporan pembiasaan kemandirian peserta didik dalam mengurus diri, menata barang pribadi, dan menjaga kebersihan lingkungan asrama secara konsisten.",
+        rencanaAksi: "Membimbing dan melatih peserta didik menata tempat tidur, melipat pakaian, menjaga kebersihan kamar, serta menaati rutinitas harian secara mandiri.",
+        pendahuluan: [
+          "Kemandirian peserta didik di SRT 2 Samarinda dibangun melalui pembiasaan yang terencana, konsisten, dan berkesinambungan oleh Wali Asuh.",
+          "Laporan RHK 2 menghimpun dokumentasi pendampingan kemandirian mulai dari merapikan tempat tidur, melipat pakaian, menjaga ketertiban makan, hingga merawat lingkungan asrama."
+        ],
+        tujuan: [
+          "Memperkuat disiplin, tanggung jawab, dan kecakapan hidup mandiri.",
+          "Membiasakan peserta didik merawat perlengkapan pribadi secara rapi.",
+          "Menumbuhkan kepedulian terhadap kebersihan kamar dan lingkungan bersama.",
+          "Menyajikan bukti akuntabel atas pendampingan kemandirian Wali Asuh."
+        ],
+        ruangLingkup: [
+          "Pembiasaan merapikan tempat tidur dan kamar setiap pagi.",
+          "Pendampingan melipat dan menata pakaian di lemari.",
+          "Penertiban antrean makan dan mencuci peralatan makan sendiri.",
+          "Piket kebersihan kamar, selasar, dan perawatan tanaman."
+        ],
+        pembahasan: "Pembiasaan rutin mendorong peningkatan kemandirian peserta didik. Tindak lanjut ke depan adalah mengurangi bantuan teknis secara bertahap seiring kesiapan anak."
+      },
+      RHK3: {
+        code: "RHK 3",
+        label: "Pendampingan Ibadah, Belajar & Aktivitas Sehari-hari (Termasuk Khusus Retret)",
+        indikator: "Tersedianya laporan pendampingan, bimbingan, dan pemantauan rutinitas ibadah, belajar, makan bersama, aktivitas keseharian peserta didik, serta penguatan kapasitas/retret Wali Asuh.",
+        rencanaAksi: "Mendampingi dan memantau rutinitas harian peserta didik sejak bangun pagi, ibadah, makan bersama, aktivitas sore, istirahat malam, serta mengikuti retret/pelatihan Wali Asuh.",
+        pendahuluan: [
+          "Pengasuhan berasrama di SRT 2 Samarinda diarahkan untuk mendukung perkembangan peserta didik secara menyeluruh melalui keteraturan ritme kehidupan sehari-hari.",
+          "Laporan RHK 3 merangkum pendampingan harian mulai dari persiapan pagi, doa/ibadah, makan bersama, pengawasan jam istirahat malam, serta keikutsertaan khusus dalam kegiatan Retret/Pelatihan Wali Asuh sebagai upaya peningkatan mutu pengasuhan."
+        ],
+        tujuan: [
+          "Membentuk kebiasaan positif dan perilaku disiplin harian.",
+          "Mendampingi pelaksanaan kehidupan beragama dan doa rutin.",
+          "Memastikan kelancaran dan keamanan transisi kegiatan peserta didik.",
+          "Meningkatkan kapasitas pengasuhan Wali Asuh melalui kegiatan retret dan pelatihan."
+        ],
+        ruangLingkup: [
+          "Persiapan bangun pagi dan pengaturan barisan.",
+          "Pendampingan doa pagi, doa sebelum makan, dan ibadah rutin.",
+          "Pengawasan makan bersama dan ketertiban ruang makan.",
+          "Pemantauan belajar malam, istirahat lintas shift, serta khusus Retret/Pelatihan Wali Asuh."
+        ],
+        pembahasan: "Seluruh aktivitas keseharian berjalan tertib sesuai jadwal operasional asrama. Tindak lanjut ke depan adalah menjaga konsistensi koordinasi serah terima antar-shift dan penerapan hasil retret/pelatihan Wali Asuh."
+      },
+      RHK4: {
+        code: "RHK 4",
+        label: "Bimbingan Spiritual, Emosional & Kesehatan (Termasuk Khusus Home Visit)",
+        indikator: "Tersedianya laporan pembinaan nilai spiritual, dukungan kesejahteraan emosional, pembiasaan hidup bersih sehat, pemantauan kesehatan, serta kunjungan rumah (Home Visit).",
+        rencanaAksi: "Melaksanakan bimbingan spiritual, penguatan dukungan emosional, pembiasaan kebersihan diri, pemantauan kesehatan, serta pelaksanaan Home Visit ke keluarga peserta didik.",
+        pendahuluan: [
+          "Pendidikan berasrama menuntut perhatian seimbang terhadap ketangguhan spiritual, kematangan emosional, dan kesehatan fisik peserta didik.",
+          "Laporan RHK 4 mendokumentasikan pendampingan spiritual, konseling suportif (termasuk mengatasi homesick), PHBS, kebugaran, pemantauan kesehatan, serta pelaksanaan khusus Home Visit untuk menyelaraskan pengasuhan bersama keluarga."
+        ],
+        tujuan: [
+          "Membantu peserta didik menjalankan ibadah dan memperkuat nilai moral.",
+          "Mendukung kesejahteraan emosional dan komunikasi terbuka.",
+          "Membiasakan PHBS, kerapian diri, dan kebugaran fisik.",
+          "Memantau kondisi keluarga, emosional, dan kesehatan melalui kegiatan Home Visit."
+        ],
+        ruangLingkup: [
+          "Pendampingan ibadah rutin dan penguatan nilai spiritual.",
+          "Konseling suportif kelompok maupun individual.",
+          "Pembinaan kebersihan diri, olahraga pagi, dan pemantauan kesehatan.",
+          "Pelaksanaan khusus Home Visit (kunjungan rumah peserta didik) dan koordinasi keluarga."
+        ],
+        pembahasan: "Bimbingan spiritual, pemantauan kesehatan, dan komunikasi keluarga melalui Home Visit terlaksana kondusif. Tindak lanjut ke depan adalah memperkuat deteksi dini kebutuhan emosional dan kesehatan peserta didik."
+      },
+      RHK5: {
+        code: "RHK 5",
+        label: "Pendampingan Peserta Didik Berkebutuhan Khusus",
+        indikator: "Tersedianya laporan pendampingan individual secara proporsional, aman, dan menjaga privasi bagi peserta didik yang memerlukan perhatian tambahan dalam aktivitas harian.",
+        rencanaAksi: "Memberikan bantuan individual seperlunya dalam aktivitas harian (berpakaian, makan, mobilitas, istirahat) sambil tetap melatih kemandirian dan menjaga privasi.",
+        pendahuluan: [
+          "SRT 2 Samarinda berkomitmen memastikan seluruh peserta didik memperoleh kesempatan setara, termasuk bagi peserta didik berkebutuhan khusus.",
+          "Laporan RHK 5 merekam bantuan individual seperlunya yang aman, empatik, dan menjaga martabat serta privasi peserta didik."
+        ],
+        tujuan: [
+          "Membantu peserta didik mengikuti kegiatan harian dengan aman dan percaya diri.",
+          "Memberikan bantuan proporsional sambil memberi ruang kemandirian.",
+          "Menjaga kerahasiaan dan privasi peserta didik.",
+          "Mengurangi bantuan teknis secara bertahap."
+        ],
+        ruangLingkup: [
+          "Persiapan berpakaian, seragam, dan sepatu.",
+          "Pendampingan makan dan pemenuhan nutrisi.",
+          "Mobilitas fisik asrama ke sekolah.",
+          "Kenyamanan dan keamanan saat istirahat malam."
+        ],
+        pembahasan: "Pendampingan individual berjalan proporsional dan menjaga privasi. Tindak lanjut ke depan adalah berkoordinasi dengan guru dan pendamping untuk evaluasi berkala."
+      }
+    };
+
+    const BUILTIN_TEMPLATES = [
+      { label: "Shift 1 | Apel pagi bersama peserta didik", val: "Apel pagi bersama peserta didik\nMendampingi peserta didik mengikuti apel pagi dan menjaga keteraturan barisan." },
+      { label: "Shift 1 | Mengantar peserta didik ke sekolah", val: "Pendampingan keberangkatan peserta didik ke sekolah\nMendampingi peserta didik berangkat menuju sekolah sesuai jadwal dan memastikan kegiatan pengantaran berlangsung tertib." },
+      { label: "Shift 1 | Membersihkan dan menata kamar asrama", val: "Pendampingan kebersihan dan kerapian kamar asrama\nMendampingi pembersihan kamar dan memastikan kamar tertata rapi setelah peserta didik berangkat ke sekolah." },
+      { label: "Shift 1 | Mencuci pakaian peserta didik", val: "Pendampingan mencuci pakaian peserta didik\nMendampingi kegiatan mencuci pakaian peserta didik dan memperhatikan kebersihan perlengkapan serta area yang digunakan." },
+      { label: "Shift 1 | Snack pagi (10.00–11.00)", val: "Pendampingan pembagian snack pagi\nMendampingi pembagian snack pagi kepada peserta didik serta memperhatikan ketertiban dan kebersihan selama kegiatan." },
+      { label: "Shift 1 | Menjemput peserta didik pulang sekolah", val: "Pendampingan kepulangan peserta didik dari sekolah\nMendampingi peserta didik saat kembali dari sekolah menuju asrama sesuai jadwal." },
+      { label: "Shift 1 | Baris dan makan siang", val: "Pendampingan barisan dan makan siang peserta didik\nMendampingi peserta didik berbaris menuju ruang makan dan mengawasi makan siang agar berlangsung tertib serta menjaga kebersihan." },
+      { label: "Shift 1 | Pengawasan tidur siang", val: "Pengawasan istirahat siang peserta didik\nMemantau waktu istirahat siang peserta didik dan menjaga suasana asrama tetap tenang agar mereka dapat beristirahat dengan nyaman." },
+      { label: "Shift 2 | Pengawasan tidur siang", val: "Pemantauan istirahat siang peserta didik\nMemantau peserta didik selama waktu istirahat siang dan menjaga suasana kamar tetap tenang." },
+      { label: "Shift 2 | Mengajarkan cara mencuci pakaian", val: "Pembelajaran kemandirian mencuci pakaian\nMengajarkan dan mendampingi peserta didik mencuci pakaian secara mandiri serta menjaga kebersihan perlengkapan dan area yang digunakan." },
+      { label: "Shift 2 | Mengajarkan cara menyetrika pakaian", val: "Pembelajaran kemandirian menyetrika pakaian\nMembimbing peserta didik berlatih menyetrika pakaian dengan tertib dan aman sebagai bagian dari pembiasaan kemandirian." },
+      { label: "Shift 2 | Snack sore", val: "Pendampingan pembagian snack sore\nMendampingi pembagian snack sore kepada peserta didik serta memperhatikan ketertiban dan kebersihan selama kegiatan." },
+      { label: "Shift 2 | Makan malam", val: "Pendampingan makan malam peserta didik\nMendampingi peserta didik saat makan malam serta mengawasi ketertiban dan kebersihan di ruang makan." },
+      { label: "Shift 2 | Ibadah malam bersama", val: "Pendampingan ibadah malam bersama\nMendampingi peserta didik mengikuti ibadah malam bersama sesuai jadwal kegiatan." },
+      { label: "Shift 2 | Belajar bersama", val: "Pendampingan belajar bersama peserta didik\nMendampingi peserta didik belajar bersama dan menyelesaikan tugas sesuai kegiatan, dengan menjaga suasana belajar tetap tertib dan kondusif." },
+      { label: "Shift 2 | Pengawasan kamar dan waktu tidur", val: "Pengawasan kamar dan istirahat malam peserta didik\nMemantau kondisi kamar dan waktu istirahat peserta didik agar suasana tetap tertib, aman, dan nyaman." },
+      { label: "Shift 3 | Pengawasan tidur malam", val: "Pengawasan kenyamanan istirahat malam peserta didik\nMemantau peserta didik selama waktu istirahat malam dan menjaga suasana kamar tetap aman, tenang, dan nyaman." },
+      { label: "Shift 3 | Pendampingan mencuci pakaian", val: "Pendampingan mencuci pakaian sesuai jadwal\nMendampingi kegiatan mencuci pakaian peserta didik sesuai jadwal dan memperhatikan kebersihan perlengkapan serta area yang digunakan." },
+      { label: "RHK 1 — Bimbingan belajar & penyelesaian PR", val: "Bimbingan belajar dan penyelesaian tugas sekolah\nMemberikan bimbingan belajar terarah serta pendampingan akademik kepada peserta didik dalam menyelesaikan tugas sekolah dan pekerjaan rumah (PR) di ruang belajar asrama." },
+      { label: "RHK 1 — Pembelajaran dengan media edukasi", val: "Pendampingan pembelajaran dengan media edukasi\nMendampingi peserta didik dalam kegiatan pembelajaran kelompok serta pemanfaatan media edukasi secara terarah dan kondusif." },
+      { label: "RHK 1 — Disiplin upacara & apel pagi", val: "Pembinaan karakter dan kedisiplinan upacara bendera\nMendampingi serta membina kedisiplinan dan karakter peserta didik dalam mengikuti upacara bendera dan apel pagi di lingkungan sekolah." },
+      { label: "RHK 2 — Mengatur piket kebersihan kamar & tempat tidur", val: "Mengatur piket kebersihan kamar dan merapikan tempat tidur sendiri\nMelaksanakan pembinaan piket kebersihan kamar serta membimbing peserta didik merapikan tempat tidur sendiri secara tertib dan bertanggung jawab bersama wali asrama." },
+      { label: "RHK 2 — Melipat & menata pakaian", val: "Pendampingan melipat dan menata pakaian di lemari\nMengarahkan serta melatih peserta didik melipat pakaian dan menyusun barang milik pribadi di dalam lemari agar tersimpan rapi dan teratur." },
+      { label: "RHK 2 — Mengantre & mencuci alat makan", val: "Pembiasaan mengantre dan mencuci peralatan makan\nMendampingi peserta didik membiasakan budaya tertib mengantre, mencuci peralatan makan setelah digunakan, dan mengembalikannya ke tempat semula." },
+      { label: "RHK 3 — Ibadah & doa rutin", val: "Pendampingan ibadah dan doa rutin peserta didik\nMendampingi dan membimbing peserta didik melaksanakan kegiatan ibadah serta doa bersama secara khusyuk sesuai agama dan keyakinan masing-masing." },
+      { label: "RHK 3 — Makan bersama & ketertiban", val: "Pendampingan kegiatan makan bersama dan ketertiban\nMendampingi peserta didik menuju ruang makan dengan tertib serta mengawasi pelaksanaan makan bersama untuk membiasakan etika dan kebersihan." },
+      { label: "RHK 3 — Absensi & serah terima shift", val: "Absensi kehadiran dan serah terima tugas jaga shift\nMelaksanakan pencatatan kehadiran tugas jaga serta melakukan koordinasi serah terima informasi perkembangan kondisi peserta didik antarpetugas shift." },
+      { label: "RHK 3 [KHUSUS RETRET] — Sesi Materi & Penguatan Wali Asuh", val: "[Khusus Retret Wali Asuh] Keikutsertaan dalam sesi pelatihan dan penguatan kapasitas pengasuhan\nMengikuti kegiatan retret/pelatihan Wali Asuh yang mencakup penyampaian materi pengasuhan berasrama, penguatan karakter keteladanan, serta diskusi strategi pendampingan peserta didik di SRT 2 Samarinda." },
+      { label: "RHK 3 [KHUSUS RETRET] — Refleksi & Team Building", val: "[Khusus Retret Wali Asuh] Kegiatan refleksi, simulasi kasus, dan kerja sama tim\nBerpartisipasi aktif dalam sesi refleksi, simulasi penanganan dinamika asrama, dan penguatan soliditas tim guna meningkatkan mutu pendampingan ibadah, belajar, dan aktivitas keseharian peserta didik." },
+      { label: "RHK 4 — Spiritual & konseling homesick", val: "Penguatan nilai spiritual dan konseling homesick\nMemberikan arahan, motivasi, serta konseling suportif kepada peserta didik yang merindukan keluarga (homesick) guna menjaga stabilitas emosional." },
+      { label: "RHK 4 — Pemantauan & pendampingan Faskes", val: "Pemantauan kesehatan dan pendampingan ke fasilitas kesehatan\nMemantau kondisi kesehatan peserta didik di asrama serta memberikan penanganan awal dan pendampingan langsung ke Puskesmas atau fasilitas kesehatan apabila ada keluhan." },
+      { label: "RHK 4 [KHUSUS HOME VISIT] — Kunjungan Rumah & Wawancara Orang Tua", val: "[Khusus Home Visit] Pelaksanaan kunjungan rumah peserta didik dan koordinasi keluarga\nMelaksanakan Home Visit ke kediaman orang tua/wali peserta didik untuk memantau kondisi lingkungan rumah, kesehatan, dan kesejahteraan emosional anak serta menyelaraskan pola pengasuhan antara rumah dan asrama." },
+      { label: "RHK 4 [KHUSUS HOME VISIT] — Observasi Sosial & Tindak Lanjut", val: "[Khusus Home Visit] Observasi latar belakang sosial dan tindak lanjut pendampingan\nMelakukan observasi santun serta komunikasi suportif dengan keluarga terkait kesiapan dukungan belajar dan kesehatan peserta didik guna merumuskan tindak lanjut pendampingan di asrama dengan tetap menjaga privasi keluarga." },
+      { label: "RHK 5 — Individual seragam & sepatu", val: "Pendampingan individual persiapan berpakaian dan seragam\nMemberikan bantuan individual seperlunya kepada peserta didik berkebutuhan khusus dalam mengenakan seragam sekolah dan memakai sepatu dengan tetap menjaga privasi." },
+      { label: "RHK 5 — Individual mobilitas & tidur", val: "Pendampingan mobilitas fisik dan kenyamanan istirahat malam\nMendampingi mobilitas fisik peserta didik berkebutuhan khusus dari asrama ke sekolah serta memastikan kenyamanan dan rasa aman saat istirahat tidur malam." }
+    ];
+
+    // =========================================================================
+    // 2. INDEXEDDB (TRANSAKSI AMAN) + BACKUP LAPTOP (.JSON) DENGAN WRITE LOCK
+    // =========================================================================
+    const DB_NAME = "RekanTendik_SRT2_Samarinda_Pink_DB_v1";
+    const DB_VERSION = 1;
+    let db = null;
+    let laptopFileHandle = null;
+    let pendingRestorePayload = null;
+    let isWritingLaptopFile = false;
+    let pendingLaptopWrite = false;
+    let profilDebounceTimer = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains("kegiatan")) {
+            database.createObjectStore("kegiatan", { keyPath: "id" });
+          }
+          if (!database.objectStoreNames.contains("pengaturan")) {
+            database.createObjectStore("pengaturan", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error || new Error("Gagal membuka IndexedDB"));
+      });
+    }
+
+    function ensureDB() {
+      if (!db) throw new Error("Database IndexedDB belum siap.");
+      return db;
+    }
+
+    function dbPut(store, data) {
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = ensureDB().transaction(store, "readwrite");
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error(`Gagal menyimpan ke store ${store}`));
+          tx.onabort = () => reject(tx.error || new Error(`Transaksi dibatalkan pada store ${store}`));
+          tx.objectStore(store).put(data);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbGet(store, key) {
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = ensureDB().transaction(store, "readonly");
+          const req = tx.objectStore(store).get(key);
+          req.onsuccess = () => resolve(req.result);
+          tx.onerror = () => reject(tx.error || new Error(`Gagal membaca key ${key} dari ${store}`));
+          tx.onabort = () => reject(tx.error || new Error(`Transaksi baca dibatalkan pada ${store}`));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbGetAll(store) {
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = ensureDB().transaction(store, "readonly");
+          const req = tx.objectStore(store).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          tx.onerror = () => reject(tx.error || new Error(`Gagal membaca semua data dari ${store}`));
+          tx.onabort = () => reject(tx.error || new Error(`Transaksi baca dibatalkan pada ${store}`));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbDelete(store, key) {
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = ensureDB().transaction(store, "readwrite");
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error(`Gagal menghapus key ${key} dari ${store}`));
+          tx.onabort = () => reject(tx.error || new Error(`Transaksi hapus dibatalkan pada ${store}`));
+          tx.objectStore(store).delete(key);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbClear(store) {
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = ensureDB().transaction(store, "readwrite");
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error(`Gagal mengosongkan store ${store}`));
+          tx.onabort = () => reject(tx.error || new Error(`Transaksi clear dibatalkan pada ${store}`));
+          tx.objectStore(store).clear();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function catatWaktuBackup() {
+      const nowIso = new Date().toISOString();
+      await dbPut("pengaturan", { key: "lastBackupAt", value: nowIso });
+      renderBackupReminderBadge(nowIso);
+    }
+
+    function renderBackupReminderBadge(isoStr) {
+      const badge = document.getElementById("badgeBackupReminder");
+      if (!isoStr) {
+        badge.className = "text-[11px] bg-pink-100 text-pink-950 px-3 py-1.5 rounded-lg font-extrabold shadow-sm";
+        badge.innerText = "⚠️ Belum Pernah Backup .json";
+        return;
+      }
+      const diffDays = (Date.now() - new Date(isoStr).getTime()) / (1000 * 60 * 60 * 24);
+      if (diffDays > 7) {
+        badge.className = "text-[11px] bg-rose-100 text-rose-800 px-3 py-1.5 rounded-lg font-extrabold shadow-sm";
+        badge.innerText = `⚠️ ${Math.floor(diffDays)} hari belum backup`;
+      } else {
+        badge.className = "text-[11px] bg-white/95 text-pink-900 px-3 py-1.5 rounded-lg font-extrabold shadow-sm";
+        badge.innerText = `✅ Backup ${new Date(isoStr).toLocaleDateString("id-ID")}`;
+      }
+    }
+
+    async function buildFullBackupPayload() {
+      return {
+        app: "RekanTendik_SRT2_Samarinda_Pink_v1",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        pengaturan: await dbGetAll("pengaturan"),
+        kegiatan: await dbGetAll("kegiatan")
+      };
+    }
+
+    // Write-lock queue agar tidak terjadi error concurrent createWritable()
+    async function sinkronKeFileLaptopOtomatis() {
+      if (!laptopFileHandle) return;
+      if (isWritingLaptopFile) {
+        pendingLaptopWrite = true;
+        return;
+      }
+      isWritingLaptopFile = true;
+      try {
+        do {
+          pendingLaptopWrite = false;
+          const payload = await buildFullBackupPayload();
+          const writable = await laptopFileHandle.createWritable();
+          await writable.write(JSON.stringify(payload, null, 2));
+          await writable.close();
+          const badge = document.getElementById("badgeAutoSaveFile");
+          const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+          badge.className = "text-[11px] font-extrabold text-pink-950 bg-pink-100 px-2.5 py-0.5 rounded-full border border-pink-300";
+          badge.innerText = `🟢 Tersinkron (${laptopFileHandle.name} • ${jam})`;
+          await catatWaktuBackup();
+        } while (pendingLaptopWrite);
+      } catch (err) {
+        console.warn("Gagal sinkron file laptop:", err);
+        showToast("Auto-save laptop gagal: " + err.message, "error");
+      } finally {
+        isWritingLaptopFile = false;
+      }
+    }
+
+    async function hubungkanFileLaptop() {
+      if (!window.showSaveFilePicker) {
+        showToast("Browser belum mendukung Auto-Save langsung. Gunakan 'Simpan Cadangan (.json)'.", "warning");
+        return;
+      }
+      try {
+        const nama = (document.getElementById("inpNama").value.trim() || "Wali_Asuh").replace(/[^a-zA-Z0-9_-]/g, "_");
+        laptopFileHandle = await window.showSaveFilePicker({
+          suggestedName: `Backup_SRT2_Samarinda_${nama}.json`,
+          types: [{ description: "File Cadangan JSON", accept: { "application/json": [".json"] } }]
+        });
+        await sinkronKeFileLaptopOtomatis();
+        showToast(`Terhubung ke ${laptopFileHandle.name}!`, "success");
+      } catch (err) {
+        if (err.name !== "AbortError") showToast("Gagal menghubungkan file: " + err.message, "error");
+      }
+    }
+
+    async function unduhBackupLaptop() {
+      try {
+        const payload = await buildFullBackupPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const tgl = new Date().toISOString().slice(0, 10);
+        const nama = (document.getElementById("inpNama").value.trim() || "Wali_Asuh").replace(/[^a-zA-Z0-9_-]/g, "_");
+        a.href = url;
+        a.download = `Backup_SRT2_Samarinda_${nama}_${tgl}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        await catatWaktuBackup();
+        showToast("Cadangan (.json) berhasil diunduh.", "success");
+      } catch (err) {
+        showToast("Gagal membuat backup: " + err.message, "error");
+      }
+    }
+
+    async function pilihFileRestore(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !Array.isArray(parsed.kegiatan)) {
+          showToast("Format file backup tidak valid.", "error");
+          input.value = "";
+          return;
+        }
+        pendingRestorePayload = parsed;
+        const rhkCounts = {};
+        parsed.kegiatan.forEach(k => (k.rhkList || []).forEach(r => { rhkCounts[r] = (rhkCounts[r] || 0) + 1; }));
+        const ringkasan = Object.entries(rhkCounts).map(([k, v]) => `${k}: ${v}`).join(", ") || "-";
+        document.getElementById("restoreSummaryText").innerText =
+          `File: ${file.name}\nTotal Kegiatan & Foto: ${parsed.kegiatan.length}\nSebaran RHK: ${ringkasan}`;
+
+        document.getElementById("btnRestoreMerge").onclick = () => eksekusiRestore("merge");
+        document.getElementById("btnRestoreOverwrite").onclick = () => eksekusiRestore("overwrite");
+        document.getElementById("restoreModal").classList.remove("hidden");
+        document.getElementById("restoreModal").classList.add("flex");
+      } catch (err) {
+        showToast("Gagal membaca file: " + err.message, "error");
+      } finally {
+        input.value = "";
+      }
+    }
+
+    function tutupRestoreModal() {
+      pendingRestorePayload = null;
+      document.getElementById("restoreModal").classList.add("hidden");
+      document.getElementById("restoreModal").classList.remove("flex");
+    }
+
+    async function eksekusiRestore(mode) {
+      if (!pendingRestorePayload) return;
+      try {
+        const data = pendingRestorePayload;
+        if (mode === "overwrite") await dbClear("kegiatan");
+
+        if (Array.isArray(data.pengaturan)) {
+          for (const item of data.pengaturan) {
+            if (item && item.key && item.key !== "lastBackupAt") await dbPut("pengaturan", item);
+          }
+        }
+
+        const existingIds = new Set(allKegiatan.map(k => k.id));
+        let added = 0;
+        for (const keg of data.kegiatan) {
+          if (!keg || !keg.id) continue;
+          if (mode === "merge" && existingIds.has(keg.id)) continue;
+          await dbPut("kegiatan", keg);
+          added++;
+        }
+
+        tutupRestoreModal();
+        await muatUlangSemuaDariDB();
+        showToast(`Pemulihan (${mode === "merge" ? "Gabung" : "Timpa"}) selesai: ${added} kegiatan diproses.`, "success");
+      } catch (err) {
+        showToast("Gagal memulihkan data: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // 3. KOMPRESI FOTO & WATERMARK OPSIONAL
+    // =========================================================================
+    let watermarkEnabled = false;
+
+    async function simpanToggleWatermark() {
+      watermarkEnabled = document.getElementById("toggleWatermark").checked;
+      await dbPut("pengaturan", { key: "watermarkEnabled", value: watermarkEnabled });
+      showToast(watermarkEnabled ? "Watermark tanggal/shift diaktifkan." : "Watermark dimatikan.", "info");
+    }
+
+    function compressImageToDataURL(file, maxWidth = 850, quality = 0.85, watermarkText = "") {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            if (watermarkText) {
+              const barH = Math.max(24, Math.round(height * 0.065));
+              ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+              ctx.fillRect(0, height - barH, width, barH);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `bold ${Math.max(11, Math.round(barH * 0.55))}px sans-serif`;
+              ctx.textBaseline = "middle";
+              ctx.fillText(watermarkText, 10, height - barH / 2);
+            }
+
+            const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            resolve(canvas.toDataURL(mime, quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 4. TANGGAL INDONESIA & SHIFT 3 (OTOMATIS 2 TANGGAL)
+    // =========================================================================
+    const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const NAMA_BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    function parseLocalDate(isoStr) {
+      if (!isoStr) return new Date();
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatTanggalPanjang(d) {
+      return `${NAMA_HARI[d.getDay()]}, ${d.getDate()} ${NAMA_BULAN[d.getMonth() + 1]} ${d.getFullYear()}`;
+    }
+
+    function formatTanggalSingkat(d) {
+      return `${d.getDate()} ${NAMA_BULAN[d.getMonth() + 1]} ${d.getFullYear()}`;
+    }
+
+    function formatPeriodeBulan(ymStr) {
+      if (!ymStr || !ymStr.includes("-")) return "Bulan Berjalan";
+      const [y, m] = ymStr.split("-").map(Number);
+      return `01 s.d. ${new Date(y, m, 0).getDate()} ${NAMA_BULAN[m] || ""} ${y}`;
+    }
+
+    function tambahHari(d, n) {
+      const h = new Date(d.getTime());
+      h.setDate(h.getDate() + n);
+      return h;
+    }
+
+    function ekstrakJamMenit(waktuStr) {
+      const matches = waktuStr.match(/(\d{1,2})[.:](\d{2})/g);
+      if (!matches || matches.length === 0) return null;
+      const toMin = (s) => { const [h, m] = s.replace(".", ":").split(":").map(Number); return h * 60 + m; };
+      return { startMin: toMin(matches[0]), endMin: matches.length > 1 ? toMin(matches[1]) : toMin(matches[0]) };
+    }
+
+    function previewTanggalOtomatis() {
+      const isoStart = document.getElementById("shiftTanggalMulai").value;
+      const shiftVal = document.getElementById("shiftPilihan").value;
+      const waktuVal = document.getElementById("inputWaktu").value.trim();
+      const target = document.getElementById("inputTanggalTeks");
+      if (!isoStart) return;
+      const d1 = parseLocalDate(isoStart);
+      const d2 = tambahHari(d1, 1);
+      const strD1 = formatTanggalPanjang(d1);
+      const strD2 = formatTanggalPanjang(d2);
+      if (!shiftVal.includes("Shift 3")) { target.value = strD1; return; }
+      const p = ekstrakJamMenit(waktuVal);
+      if (!p) { target.value = strD1; return; }
+      if (p.startMin >= 18 * 60) target.value = p.endMin < 12 * 60 ? `${strD1} berlanjut ${strD2}` : strD1;
+      else if (p.startMin < 12 * 60) target.value = strD2;
+      else target.value = strD1;
+    }
+
+    // =========================================================================
+    // 5. STATE, KOP SURAT (IDENTIK FOTO), PROFIL & MODE HALAMAN KERJA
+    // =========================================================================
+    let allKegiatan = [];
+    let customTemplates = [];
+    let kopConfig = { ...PRESET_KOP.samarinda2 };
+    let cachedLogoKemensos = "";
+    let cachedLogoSR = "";
+    let cachedTtdPetugas = "";
+    let activeModeHalaman = "reguler";
+
+    function renderHalamanKerjaNarasi(mode) {
+      activeModeHalaman = NARASI_HALAMAN_KERJA[mode] ? mode : "reguler";
+      const data = NARASI_HALAMAN_KERJA[activeModeHalaman];
+      document.getElementById("docJudulUtama").innerText = data.judul;
+      const badgeEl = document.getElementById("docBadgeModeKhusus");
+      if (data.badge) {
+        badgeEl.innerText = data.badge;
+        badgeEl.classList.remove("hidden");
+      } else {
+        badgeEl.innerText = "";
+        badgeEl.classList.add("hidden");
+      }
+
+      document.getElementById("docNarasiContainer").innerHTML = `
+        <div>
+          <h3 class="font-bold uppercase mb-1">PENDAHULUAN</h3>
+          ${data.pendahuluan.map(p => `<p class="mb-2 last:mb-0">${escapeHtml(p)}</p>`).join("")}
+        </div>
+        <div>
+          <h3 class="font-bold uppercase mb-1">TUJUAN</h3>
+          ${data.tujuan.length === 1
+            ? `<p>${escapeHtml(data.tujuan[0])}</p>`
+            : `<ul class="list-disc pl-5 space-y-1">${data.tujuan.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`}
+        </div>
+        <div>
+          <h3 class="font-bold uppercase mb-1">RUANG LINGKUP</h3>
+          <ul class="list-disc pl-5 space-y-1">${data.ruangLingkup.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <h3 class="font-bold uppercase mb-1">DASAR HUKUM</h3>
+          <ol class="list-decimal pl-5 space-y-1">${data.dasarHukum.map(h => `<li>${escapeHtml(h)}</li>`).join("")}</ol>
+        </div>
+      `;
+    }
+
+    async function ubahModeHalamanKerja() {
+      const mode = document.getElementById("modeHalamanKerja").value;
+      renderHalamanKerjaNarasi(mode);
+      await dbPut("pengaturan", { key: "activeModeHalaman", value: mode });
+      const radio = document.querySelector(`input[name="specialTag"][value="${mode}"]`);
+      if (radio) radio.checked = true;
+      showToast(`Halaman kerja bawah dialihkan ke mode: ${mode === "home_visit" ? "Khusus Home Visit (RHK 4)" : mode === "retret" ? "Khusus Retret Wali Asuh (RHK 3)" : "Reguler (RHK 1–5)"}`, "info");
+    }
+
+    function sinkronSpecialTag(tagVal) {
+      document.getElementById("modeHalamanKerja").value = tagVal;
+      renderHalamanKerjaNarasi(tagVal);
+      if (tagVal === "home_visit") {
+        document.querySelectorAll('input[name="rhkCheck"]').forEach(cb => { cb.checked = (cb.value === "RHK4"); });
+      } else if (tagVal === "retret") {
+        document.querySelectorAll('input[name="rhkCheck"]').forEach(cb => { cb.checked = (cb.value === "RHK3"); });
+      }
+      dbPut("pengaturan", { key: "activeModeHalaman", value: tagVal }).catch(err => console.warn(err));
+    }
+
+    function renderKopSurat() {
+      const logoLeft = cachedLogoKemensos
+        ? `<img src="${cachedLogoKemensos}" class="max-h-24 max-w-[100px] object-contain mx-auto" alt="Logo Kemensos">`
+        : `<div class="w-20 h-20 border border-dashed border-slate-300 mx-auto flex items-center justify-center text-[9pt] text-slate-400 font-sans">Logo Kemensos</div>`;
+      const logoRight = cachedLogoSR
+        ? `<img src="${cachedLogoSR}" class="max-h-24 max-w-[100px] object-contain mx-auto" alt="Logo SR">`
+        : `<div class="w-20 h-20 border border-dashed border-slate-300 mx-auto flex items-center justify-center text-[9pt] text-slate-400 font-sans">Logo SR</div>`;
+
+      const html = `
+        <table class="w-full border-collapse mb-4 kop-double-border" style="border: none; border-bottom: 4px double #000;">
+          <tr>
+            <td style="border: none; width: 16%; text-align: center; vertical-align: middle; padding-bottom: 8px;">${logoLeft}</td>
+            <td style="border: none; width: 68%; text-align: center; vertical-align: middle; padding-bottom: 8px;">
+              <div style="font-size: 13.5pt; font-weight: bold; text-transform: uppercase; line-height: 1.2; font-family: Arial, Helvetica, sans-serif;">${escapeHtml(kopConfig.baris1)}</div>
+              <div style="font-size: 13pt; font-weight: normal; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;">${escapeHtml(kopConfig.baris2)}</div>
+              <div style="font-size: 13pt; font-weight: normal; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;">${escapeHtml(kopConfig.baris3)}</div>
+              <div style="font-size: 10.5pt; font-weight: normal; margin-top: 2px; font-family: Arial, Helvetica, sans-serif;">${escapeHtml(kopConfig.alamat)}</div>
+              <div style="font-size: 10pt; margin-top: 1px; font-family: Arial, Helvetica, sans-serif;"><b>Email :</b> <a href="mailto:${escapeHtml(kopConfig.email)}" style="color: #0000ee; text-decoration: underline;">${escapeHtml(kopConfig.email)}</a> Telp. ${escapeHtml(kopConfig.telp)}</div>
+            </td>
+            <td style="border: none; width: 16%; text-align: center; vertical-align: middle; padding-bottom: 8px;">${logoRight}</td>
+          </tr>
+        </table>
+      `;
+      document.getElementById("kopSuratContainer1").innerHTML = html;
+      document.getElementById("kopSuratContainer2").innerHTML = html;
+      document.getElementById("docSubJudulSatuan").innerText = kopConfig.unitKerja.toUpperCase();
+      document.getElementById("docUnitKerja").innerText = kopConfig.unitKerja;
+      document.getElementById("docHeaderTabel").innerText = `LAPORAN KEGIATAN HARIAN SKP`;
+      document.getElementById("lblLokasiTtdPreview").innerText = kopConfig.lokasiTtd;
+      const tglVal = document.getElementById("inpTglTtd").value.trim() || formatTanggalSingkat(parseLocalDate(document.getElementById("shiftTanggalMulai").value));
+      document.getElementById("docLokasiTglTtd").innerText = `${kopConfig.lokasiTtd}, ${tglVal}`;
+    }
+
+    function bukaModalPengaturan() {
+      document.getElementById("presetKopSelect").value = kopConfig.preset || "samarinda2";
+      document.getElementById("kopBaris1").value = kopConfig.baris1;
+      document.getElementById("kopBaris2").value = kopConfig.baris2;
+      document.getElementById("kopBaris3").value = kopConfig.baris3;
+      document.getElementById("kopAlamat").value = kopConfig.alamat;
+      document.getElementById("kopKontak").value = kopConfig.kontak;
+      document.getElementById("kopLokasiTtd").value = kopConfig.lokasiTtd;
+      document.getElementById("settingsModal").classList.remove("hidden");
+      document.getElementById("settingsModal").classList.add("flex");
+    }
+
+    function tutupModalPengaturan() {
+      document.getElementById("settingsModal").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("flex");
+    }
+
+    async function simpanPengaturanKop() {
+      kopConfig = { ...PRESET_KOP.samarinda2 };
+      await dbPut("pengaturan", { key: "kopConfig", value: kopConfig });
+      renderKopSurat();
+      await sinkronKeFileLaptopOtomatis();
+      tutupModalPengaturan();
+      showToast("Pengaturan kop surat SRT 2 Samarinda tersimpan.", "success");
+    }
+
+    function renderTemplateSelect() {
+      const sel = document.getElementById("selectTemplate");
+      const chips = document.getElementById("customTemplateChips");
+      sel.innerHTML = `<option value="">-- Pilih Template Kegiatan Pengasuhan Wali Asuh --</option>`;
+
+      BUILTIN_TEMPLATES.forEach((t, i) => {
+        const opt = document.createElement("option");
+        opt.value = t.val;
+        opt.innerText = `${i + 1}. ${t.label}`;
+        sel.appendChild(opt);
+      });
+
+      if (customTemplates.length > 0) {
+        const grp = document.createElement("optgroup");
+        grp.label = "Template Kustom Saya";
+        customTemplates.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.val;
+          opt.innerText = `★ ${t.label}`;
+          grp.appendChild(opt);
+        });
+        sel.appendChild(grp);
+      }
+
+      chips.innerHTML = customTemplates.map(t => `
+        <span class="inline-flex items-center gap-1 text-[10.5px] bg-pink-100 text-pink-950 border border-pink-300 px-2 py-0.5 rounded-full font-bold">
+          <button type="button" onclick="pilihTemplateById('${t.id}')" class="hover:underline">★ ${escapeHtml(t.label)}</button>
+          <button type="button" onclick="hapusTemplateKustom('${t.id}')" class="text-rose-700 hover:text-rose-900">✕</button>
+        </span>
+      `).join("");
+    }
+
+    function pilihTemplate(val) {
+      if (val) {
+        document.getElementById("inputUraian").value = val;
+        if (val.toLowerCase().includes("home visit")) {
+          sinkronSpecialTag("home_visit");
+          const r = document.querySelector('input[name="specialTag"][value="home_visit"]');
+          if (r) r.checked = true;
+        } else if (val.toLowerCase().includes("retret")) {
+          sinkronSpecialTag("retret");
+          const r = document.querySelector('input[name="specialTag"][value="retret"]');
+          if (r) r.checked = true;
+        }
+      }
+    }
+
+    function pilihTemplateById(id) {
+      const found = customTemplates.find(t => t.id === id);
+      if (found) document.getElementById("inputUraian").value = found.val;
+    }
+
+    async function simpanTemplateKustom() {
+      const val = document.getElementById("inputUraian").value.trim();
+      if (!val) {
+        showToast("Isi uraian terlebih dahulu sebelum menyimpan sebagai template.", "warning");
+        return;
+      }
+      const label = val.split("\n")[0].slice(0, 42) || "Template Kustom";
+      customTemplates.push({ id: "TPL_" + Date.now(), label, val });
+      await dbPut("pengaturan", { key: "customTemplates", value: customTemplates });
+      renderTemplateSelect();
+      await sinkronKeFileLaptopOtomatis();
+      showToast("Template kustom disimpan.", "success");
+    }
+
+    async function hapusTemplateKustom(id) {
+      customTemplates = customTemplates.filter(t => t.id !== id);
+      await dbPut("pengaturan", { key: "customTemplates", value: customTemplates });
+      renderTemplateSelect();
+      showToast("Template kustom dihapus.", "info");
+    }
+
+    function getShiftKey() {
+      return `${document.getElementById("shiftTanggalMulai").value}__${document.getElementById("shiftPilihan").value}`;
+    }
+
+    function getIdentitasPegawai() {
+      const nama = document.getElementById("inpNama").value.trim();
+      const nip = document.getElementById("inpNip").value.trim();
+      const jabatan = document.getElementById("inpJabatan").value.trim() || "Wali Asuh";
+      const unitKerja = kopConfig.unitKerja;
+      return {
+        nama, nip, jabatan, unitKerja,
+        namaDoc: nama || "....................................................................",
+        nipDoc: nip || "....................................................................",
+        namaTtd: nama || "......................................................",
+        nipTtd: nip ? `NIP. ${nip}` : "NIP. ............................................"
+      };
+    }
+
+    function perbaruiTampilanProfil() {
+      const iden = getIdentitasPegawai();
+      document.getElementById("docNamaPetugas").innerText = iden.namaDoc;
+      document.getElementById("docNipPetugas").innerText = iden.nipDoc;
+      document.getElementById("docJabatanPetugas").innerText = iden.jabatan;
+      document.getElementById("docTtdNama").innerText = iden.namaTtd;
+      document.getElementById("docTtdNip").innerText = iden.nipTtd;
+    }
+
+    // Debounce 500ms agar tidak membebani IndexedDB & auto-save file saat mengetik cepat
+    function jadwalkanSimpanProfil() {
+      perbaruiTampilanProfil();
+      if (profilDebounceTimer) clearTimeout(profilDebounceTimer);
+      profilDebounceTimer = setTimeout(() => {
+        simpanProfil().catch(err => showToast("Gagal menyimpan profil: " + err.message, "error"));
+      }, 500);
+    }
+
+    async function simpanProfil() {
+      perbaruiTampilanProfil();
+      const iden = getIdentitasPegawai();
+      await dbPut("pengaturan", { key: "profil", nama: iden.nama, nip: iden.nip, jabatan: iden.jabatan });
+      await sinkronKeFileLaptopOtomatis();
+    }
+
+    async function ubahPeriodeShift() {
+      const isoStart = document.getElementById("shiftTanggalMulai").value;
+      const shiftVal = document.getElementById("shiftPilihan").value;
+      document.getElementById("infoShift3").classList.toggle("hidden", !shiftVal.includes("Shift 3"));
+      const d1 = parseLocalDate(isoStart);
+      document.getElementById("badgePeriodeAktif").innerText = `${shiftVal.split("|")[0].trim()} (${isoStart})`;
+      document.getElementById("docPeriodeShift").innerText = `Periode: ${isoStart} ${formatTanggalPanjang(d1)} ${shiftVal}`;
+      const tglInput = document.getElementById("inpTglTtd");
+      if (!tglInput.dataset.manualEdited) {
+        tglInput.value = formatTanggalSingkat(d1);
+      }
+      renderKopSurat();
+      await dbPut("pengaturan", { key: "activeShift", isoStart, shiftVal });
+      previewTanggalOtomatis();
+      renderTabel();
+    }
+
+    async function simpanPengaturanVisual() {
+      const tglTtd = document.getElementById("inpTglTtd").value.trim();
+      document.getElementById("inpTglTtd").dataset.manualEdited = "true";
+      document.getElementById("docLokasiTglTtd").innerText = `${kopConfig.lokasiTtd}, ${tglTtd}`;
+      await dbPut("pengaturan", { key: "tglTtd", value: tglTtd });
+      await sinkronKeFileLaptopOtomatis();
+    }
+
+    async function uploadGambarVisual(input, jenis) {
+      if (!input.files || !input.files[0]) return;
+      try {
+        const dataUrl = await compressImageToDataURL(input.files[0], 500, 0.9);
+        await dbPut("pengaturan", { key: jenis, value: dataUrl });
+        terapkanGambarVisual(jenis, dataUrl);
+        await sinkronKeFileLaptopOtomatis();
+        showToast("Gambar tersimpan.", "success");
+      } catch (err) {
+        showToast("Gagal memproses gambar: " + err.message, "error");
+      }
+    }
+
+    function terapkanGambarVisual(jenis, dataUrl) {
+      if (!dataUrl) return;
+      if (jenis === "logoKemensos") cachedLogoKemensos = dataUrl;
+      if (jenis === "logoSR") cachedLogoSR = dataUrl;
+      if (jenis === "ttdPetugas") {
+        cachedTtdPetugas = dataUrl;
+        const imgTtd = document.getElementById("imgTtdDokumen");
+        imgTtd.src = dataUrl;
+        imgTtd.classList.remove("hidden");
+      }
+      renderKopSurat();
+    }
+
+    // =========================================================================
+    // 6. PARAFRASE LOKAL BERDASARKAN CATATAN, WAKTU, DAN SIKLUS SHIFT
+    // =========================================================================
+    function rentangJamKegiatan() {
+      const p = ekstrakJamMenit(document.getElementById("inputWaktu").value.trim());
+      if (!p) return null;
+      const end = p.endMin < p.startMin ? p.endMin + 24 * 60 : p.endMin;
+      return { start: p.startMin, end, tengah: Math.floor((p.startMin + end) / 2) % (24 * 60) };
+    }
+
+    function jamDalam(jam, awal, akhir) {
+      return jam >= awal * 60 && jam < akhir * 60;
+    }
+
+    function kategoriWaktuMakan(catatan) {
+      const waktu = rentangJamKegiatan();
+      const teks = catatan.toLowerCase();
+      if (/snack|kudapan/.test(teks)) {
+        if (waktu && jamDalam(waktu.tengah, 6, 12)) return "snack pagi";
+        if (waktu && jamDalam(waktu.tengah, 14, 18)) return "snack sore";
+        return "snack sesuai jadwal";
+      }
+      if (!/makan|sarapan|makan bersama/.test(teks)) return "";
+      if (waktu && jamDalam(waktu.tengah, 10, 11)) return "snack pagi";
+      if (waktu && jamDalam(waktu.tengah, 11, 15)) return "makan siang";
+      if (waktu && jamDalam(waktu.tengah, 17, 22)) return "makan malam";
+      if (waktu && jamDalam(waktu.tengah, 5, 9)) return "makan pagi";
+      return "makan bersama";
+    }
+
+    function susunBahasaDinasWaliAsuh(raw) {
+      const lines = String(raw || "").split("\n").map(l => l.trim()).filter(Boolean);
+      const catatan = lines.join(" ").replace(/\s+/g, " ").trim();
+      if (!catatan) return "";
+      const lower = catatan.toLowerCase();
+      const waktu = rentangJamKegiatan();
+      const periode = document.getElementById("inputWaktu").value.trim();
+      const shift = document.getElementById("shiftPilihan").value.split("|")[0].trim();
+      const dalamJam = (awal, akhir) => waktu && jamDalam(waktu.tengah, awal, akhir);
+      const uraian = [];
+      const tambah = teks => { if (teks && !uraian.includes(teks)) uraian.push(teks); };
+
+      if (/home\s*visit|kunjungan rumah/.test(lower)) {
+        tambah("Melaksanakan kunjungan rumah sesuai catatan kegiatan serta berkoordinasi dengan keluarga peserta didik. Uraian ini tidak menambahkan informasi keluarga yang tidak dicatat.");
+      }
+      if (/retret|pelatihan|bimtek|diklat|workshop/.test(lower)) {
+        tambah("Mengikuti kegiatan retret atau pelatihan Wali Asuh sebagaimana dicatat, sebagai bagian dari penguatan kapasitas pendampingan.");
+      }
+      if (/apel/.test(lower)) {
+        tambah("Mendampingi peserta didik mengikuti apel pagi dan menjaga keteraturan barisan sesuai kegiatan yang dicatat.");
+      }
+      if (/(antar|mengantar).*(sekolah)|sekolah.*(antar|mengantar)/.test(lower)) {
+        tambah("Mendampingi peserta didik berangkat menuju sekolah sesuai jadwal dan memastikan kegiatan pengantaran berlangsung tertib.");
+      }
+      if (/(jemput|menjemput).*(sekolah|pulang)|((sekolah|pulang).*(jemput|menjemput))/.test(lower)) {
+        tambah("Mendampingi peserta didik saat kembali dari sekolah menuju asrama sesuai catatan kegiatan.");
+      }
+
+      const snackEksplisit = /snack|kudapan/.test(lower);
+      if (snackEksplisit) {
+        const namaSnack = kategoriWaktuMakan(catatan);
+        tambah(`Mendampingi pembagian ${namaSnack} kepada peserta didik serta memperhatikan ketertiban dan kebersihan selama kegiatan${periode ? ` (${periode} WITA)` : ""}.`);
+      }
+      if (/makan|sarapan/.test(lower)) {
+        const nama = kategoriWaktuMakan(catatan);
+        if (nama === "makan siang" || /makan siang/.test(lower)) {
+          tambah(`Mendampingi peserta didik berbaris menuju ruang makan dan mengawasi makan siang agar berlangsung tertib serta menjaga kebersihan${periode ? ` (${periode} WITA)` : ""}.`);
+        } else if (nama === "makan malam" || /makan malam/.test(lower)) {
+          tambah(`Mendampingi peserta didik saat makan malam serta mengawasi ketertiban dan kebersihan di ruang makan${periode ? ` (${periode} WITA)` : ""}.`);
+        } else if (nama === "makan pagi" || /makan pagi|sarapan/.test(lower)) {
+          tambah(`Mendampingi peserta didik saat makan pagi serta mengingatkan ketertiban dan kebersihan selama makan${periode ? ` (${periode} WITA)` : ""}.`);
+        } else if (nama === "snack pagi") {
+          if (!snackEksplisit) tambah(`Mendampingi pembagian snack pagi kepada peserta didik dan memperhatikan ketertiban serta kebersihan${periode ? ` (${periode} WITA)` : ""}.`);
+        } else if (nama === "makan bersama") {
+          tambah(`Mendampingi peserta didik saat makan bersama, mengarahkan agar kegiatan berlangsung tertib, dan mengingatkan kebersihan selama makan${periode ? ` (${periode} WITA)` : ""}.`);
+        }
+      }
+
+      if (/tidur siang|istirahat siang|pengawasan tidur siang/.test(lower)) {
+        tambah("Memantau waktu istirahat siang peserta didik dan menjaga suasana asrama tetap tenang agar mereka dapat beristirahat dengan nyaman.");
+      }
+      if (/tidur|istirahat|kamar/.test(lower) && /(pengawasan|mengawasi|memantau|pantau|jaga|tidur|istirahat)/.test(lower)) {
+        const malam = /malam|shift 3/.test(lower) || shift === "Shift 3" || dalamJam(21, 24) || dalamJam(0, 7);
+        tambah(`Memantau kondisi kamar dan istirahat peserta didik agar suasana tetap tertib, aman, dan nyaman${malam ? " selama waktu istirahat malam" : " sesuai jadwal istirahat"}.`);
+      }
+      if (/setrika|menyetrika/.test(lower)) {
+        tambah("Membimbing peserta didik berlatih menyetrika pakaian dengan tertib dan aman sebagai bagian dari pembiasaan kemandirian.");
+      }
+      if (/cuci pakaian|mencuci pakaian|laundry/.test(lower)) {
+        const membimbing = /ajar|latih|bimbing|kemandirian/.test(lower);
+        tambah(membimbing
+          ? "Mengajarkan dan mendampingi peserta didik mencuci pakaian secara mandiri serta menjaga kebersihan perlengkapan dan area yang digunakan."
+          : "Mendampingi kegiatan mencuci pakaian peserta didik sesuai jadwal dan memperhatikan kebersihan perlengkapan serta area yang digunakan.");
+      }
+      if (/bersih|membersihkan|rapi|merapikan|menata kamar|kamar/.test(lower) && /(kamar|asrama|rapi|bersih|menata)/.test(lower)) {
+        tambah("Mendampingi peserta didik membersihkan dan menata kamar serta memastikan perlengkapan berada pada tempatnya agar kamar tetap rapi dan bersih.");
+      }
+      if (/ibadah|doa|shalat|salat|gereja|masjid/.test(lower)) {
+        tambah("Mendampingi peserta didik mengikuti kegiatan ibadah atau doa bersama sesuai kegiatan yang dicatat.");
+      }
+      if (/belajar|tugas sekolah|pekerjaan rumah|\bpr\b/.test(lower)) {
+        tambah("Mendampingi peserta didik belajar bersama dan menyelesaikan tugas sesuai catatan kegiatan, dengan menjaga suasana belajar tetap tertib dan kondusif.");
+      }
+
+      if (uraian.length === 1) {
+        const judul = /home\s*visit|kunjungan rumah/.test(lower) ? "Pelaksanaan Kunjungan Rumah dan Koordinasi Keluarga"
+          : /retret|pelatihan|bimtek|diklat|workshop/.test(lower) ? "Keikutsertaan dalam Kegiatan Retret atau Pelatihan Wali Asuh"
+          : /apel/.test(lower) ? "Pendampingan Apel Pagi Peserta Didik"
+          : /(jemput|menjemput)/.test(lower) ? "Pendampingan Kepulangan Peserta Didik dari Sekolah"
+          : /(antar|mengantar).*(sekolah)|sekolah.*(antar|mengantar)/.test(lower) ? "Pendampingan Peserta Didik Menuju Sekolah"
+          : snackEksplisit || kategoriWaktuMakan(catatan) === "snack pagi" ? `Pendampingan Pembagian ${kategoriWaktuMakan(catatan).split(" ").map(k => k.charAt(0).toUpperCase() + k.slice(1)).join(" ")}`
+          : /makan siang/.test(lower) || kategoriWaktuMakan(catatan) === "makan siang" ? "Pendampingan Makan Siang Peserta Didik"
+          : /makan malam/.test(lower) || kategoriWaktuMakan(catatan) === "makan malam" ? "Pendampingan Makan Malam Peserta Didik"
+          : /makan|sarapan/.test(lower) ? "Pendampingan Makan Bersama Peserta Didik"
+          : /tidur siang|istirahat siang/.test(lower) ? "Pengawasan Istirahat Siang Peserta Didik"
+          : /tidur|istirahat|pengawasan kamar/.test(lower) ? "Pengawasan Istirahat Malam Peserta Didik"
+          : /setrika|menyetrika/.test(lower) ? "Pembelajaran Kemandirian Menyetrika Pakaian"
+          : /cuci pakaian|mencuci pakaian|laundry/.test(lower) ? (/ajar|latih|bimbing|kemandirian/.test(lower) ? "Pembelajaran Kemandirian Mencuci Pakaian" : "Pendampingan Kegiatan Mencuci Pakaian")
+          : /ibadah|doa|shalat|salat|gereja|masjid/.test(lower) ? "Pendampingan Ibadah dan Doa Bersama"
+          : /belajar|tugas sekolah|pekerjaan rumah|\bpr\b/.test(lower) ? "Pendampingan Belajar Peserta Didik"
+          : /kamar|asrama|bersih|merapikan|rapi/.test(lower) ? "Pendampingan Kebersihan dan Kerapian Kamar"
+          : "Pendampingan Kegiatan Harian Peserta Didik";
+        return `${judul}\n${uraian[0]}`;
+      }
+      if (uraian.length > 1) return `Pendampingan Rangkaian Kegiatan Shift\n${uraian.join(" ")}`;
+
+      const judul = lines.length > 1 ? lines[0].replace(/[.!]+$/, "") : "Pendampingan Kegiatan Harian Peserta Didik";
+      const inti = lines.length > 1 ? lines.slice(1).join(" ") : catatan;
+      return `${judul}\nMendampingi peserta didik dalam kegiatan: ${inti.replace(/[.!]+$/, "")}. Uraian dirapikan dari catatan yang dimasukkan tanpa menambahkan rincian kegiatan lain.`;
+    }
+
+    function parafraseLokal(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const field = document.getElementById("inputUraian");
+      const catatan = field.value.trim();
+      if (!catatan) {
+        showToast("Tuliskan catatan kegiatan terlebih dahulu. Foto tetap digunakan sebagai dokumentasi, bukan sumber parafrase.", "warning");
+        field.focus();
+        return;
+      }
+      field.value = susunBahasaDinasWaliAsuh(catatan);
+      showToast("Uraian dirapikan secara lokal berdasarkan catatan dan waktu yang diisi.", "success");
+    }
+
+    // =========================================================================
+    // 7. CRUD KEGIATAN, EDIT, DUPLIKAT, GALERI ZIP & MATRIKS CSV
+    // =========================================================================
+    async function tambahKegiatan(e) {
+      e.preventDefault();
+      const fotoInput = document.getElementById("inputFoto");
+      if (!fotoInput.files || fotoInput.files.length === 0) return showToast("Pilih minimal satu foto.", "warning");
+      const checked = Array.from(document.querySelectorAll('input[name="rhkCheck"]:checked')).map(c => c.value);
+      if (checked.length === 0) return showToast("Pilih minimal satu RHK.", "warning");
+
+      const specialTag = document.querySelector('input[name="specialTag"]:checked')?.value || "reguler";
+      const isoStart = document.getElementById("shiftTanggalMulai").value;
+      const shiftVal = document.getElementById("shiftPilihan").value;
+      const waktuRaw = document.getElementById("inputWaktu").value.trim();
+      const waktuFormatted = waktuRaw.toUpperCase().includes("WITA") ? waktuRaw : `${waktuRaw} WITA`;
+      const tanggalTeks = document.getElementById("inputTanggalTeks").value.trim();
+      const uraianBase = document.getElementById("inputUraian").value.trim();
+      const files = Array.from(fotoInput.files);
+      const wmText = watermarkEnabled ? `${isoStart} | ${shiftVal.split("|")[0].trim()} | ${waktuFormatted}` : "";
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const foto = await compressImageToDataURL(files[i], 850, 0.85, wmText);
+          const item = {
+            id: "KEG_" + Date.now() + "_" + i + "_" + Math.random().toString(36).substring(2, 6),
+            shiftKey: `${isoStart}__${shiftVal}`,
+            isoDate: isoStart,
+            shift: shiftVal,
+            createdAt: Date.now() + i,
+            rhkList: checked,
+            specialTag,
+            tanggalTeks,
+            waktu: waktuFormatted,
+            uraian: files.length > 1 ? `${uraianBase} (Dokumentasi ${i + 1})` : uraianBase,
+            foto
+          };
+          await dbPut("kegiatan", item);
+          allKegiatan.push(item);
+        }
+        await sinkronKeFileLaptopOtomatis();
+        document.getElementById("inputWaktu").value = "";
+        document.getElementById("inputUraian").value = "";
+        document.getElementById("selectTemplate").value = "";
+        document.getElementById("inputFoto").value = "";
+        renderTabel();
+        renderGaleriArsip();
+        updateRekapRHKPanel();
+        showToast(`${files.length} kegiatan berhasil ditambahkan!`, "success");
+      } catch (err) {
+        showToast("Gagal menyimpan: " + err.message, "error");
+      }
+    }
+
+    function bukaModalEdit(id) {
+      const item = allKegiatan.find(k => k.id === id);
+      if (!item) return;
+      document.getElementById("editId").value = item.id;
+      document.getElementById("editIsoDate").value = item.isoDate || (item.shiftKey || "").split("__")[0] || "";
+      document.getElementById("editShift").value = item.shift || (item.shiftKey || "").split("__")[1] || "Shift 3 | 23.00-07.00";
+      document.getElementById("editWaktu").value = item.waktu || "";
+      document.getElementById("editTanggalTeks").value = item.tanggalTeks || "";
+      document.getElementById("editUraian").value = item.uraian || "";
+      document.getElementById("editSpecialTag").value = item.specialTag || "reguler";
+      document.getElementById("editFotoFile").value = "";
+      document.querySelectorAll('input[name="editRhkCheck"]').forEach(cb => {
+        cb.checked = Array.isArray(item.rhkList) && item.rhkList.includes(cb.value);
+      });
+      document.getElementById("editModal").classList.remove("hidden");
+      document.getElementById("editModal").classList.add("flex");
+    }
+
+    function tutupModalEdit() {
+      document.getElementById("editModal").classList.add("hidden");
+      document.getElementById("editModal").classList.remove("flex");
+    }
+
+    async function simpanEditKegiatan(e) {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const idx = allKegiatan.findIndex(k => k.id === id);
+      if (idx === -1) return;
+
+      const rhkList = Array.from(document.querySelectorAll('input[name="editRhkCheck"]:checked')).map(c => c.value);
+      if (rhkList.length === 0) return showToast("Pilih minimal satu RHK.", "warning");
+
+      const specialTag = document.getElementById("editSpecialTag").value || "reguler";
+      const isoDate = document.getElementById("editIsoDate").value;
+      const shift = document.getElementById("editShift").value;
+      const waktu = document.getElementById("editWaktu").value.trim();
+      const tanggalTeks = document.getElementById("editTanggalTeks").value.trim();
+      const uraian = document.getElementById("editUraian").value.trim();
+      const fotoFile = document.getElementById("editFotoFile").files?.[0];
+
+      try {
+        let foto = allKegiatan[idx].foto;
+        if (fotoFile) {
+          const wmText = watermarkEnabled ? `${isoDate} | ${shift.split("|")[0].trim()} | ${waktu}` : "";
+          foto = await compressImageToDataURL(fotoFile, 850, 0.85, wmText);
+        }
+
+        const updated = { ...allKegiatan[idx], isoDate, shift, shiftKey: `${isoDate}__${shift}`, waktu, tanggalTeks, uraian, rhkList, specialTag, foto };
+        await dbPut("kegiatan", updated);
+        allKegiatan[idx] = updated;
+        await sinkronKeFileLaptopOtomatis();
+        tutupModalEdit();
+        renderTabel();
+        renderGaleriArsip();
+        updateRekapRHKPanel();
+        showToast("Kegiatan berhasil diperbarui.", "success");
+      } catch (err) {
+        showToast("Gagal memperbarui kegiatan: " + err.message, "error");
+      }
+    }
+
+    async function duplikatKegiatan(id) {
+      const src = allKegiatan.find(k => k.id === id);
+      if (!src) return;
+      try {
+        const isoStart = document.getElementById("shiftTanggalMulai").value;
+        const shiftVal = document.getElementById("shiftPilihan").value;
+        const copy = {
+          ...src,
+          id: "KEG_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+          isoDate: isoStart,
+          shift: shiftVal,
+          shiftKey: `${isoStart}__${shiftVal}`,
+          tanggalTeks: formatTanggalPanjang(parseLocalDate(isoStart)),
+          createdAt: Date.now()
+        };
+        await dbPut("kegiatan", copy);
+        allKegiatan.push(copy);
+        await sinkronKeFileLaptopOtomatis();
+        renderTabel();
+        renderGaleriArsip();
+        updateRekapRHKPanel();
+        showToast("Kegiatan diduplikat ke shift aktif.", "success");
+      } catch (err) {
+        showToast("Gagal menduplikat kegiatan: " + err.message, "error");
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
+
+    function formatUraianHTML(uraianStr) {
+      const lines = (uraianStr || "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length <= 1) return `<p>${escapeHtml(lines[0] || "")}</p>`;
+      return `<div class="font-bold text-slate-950 mb-1">${escapeHtml(lines[0])}</div><div class="text-justify leading-snug">${lines.slice(1).map(l => escapeHtml(l)).join("<br>")}</div>`;
+    }
+
+    function getSpecialBadgeHTML(tag) {
+      if (tag === "home_visit") {
+        return `<div class="mt-1 inline-block text-[9.5pt] font-bold text-pink-900 bg-pink-100 border border-pink-300 px-1.5 py-0.5 rounded">Khusus Home Visit</div>`;
+      }
+      if (tag === "retret") {
+        return `<div class="mt-1 inline-block text-[9.5pt] font-bold text-rose-900 bg-rose-100 border border-rose-300 px-1.5 py-0.5 rounded">Khusus Retret Wali Asuh</div>`;
+      }
+      return "";
+    }
+
+    function renderTabel() {
+      const tbody = document.getElementById("tbodyLaporan");
+      const currentKey = getShiftKey();
+      const filtered = allKegiatan.filter(item => item.shiftKey === currentKey).sort((a, b) => a.createdAt - b.createdAt);
+      document.getElementById("statusStorage").innerText = `💾 Shift: ${filtered.length} | Total: ${allKegiatan.length}`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="border border-slate-900 p-8 text-center text-slate-400 italic font-tnr text-[11.5pt]">Belum ada kegiatan diinput untuk shift ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const rhkHtml = (item.rhkList || []).map(rKey => {
+          const info = RHK_MAP[rKey] || { code: rKey, label: "" };
+          return `<div class="mb-1.5 last:mb-0"><div class="font-bold text-slate-950">${info.code}</div><div class="text-[10.5pt] leading-tight text-slate-800">${info.label.replace(/\s*\(Termasuk.*?\)/i, "")}</div></div>`;
+        }).join("") + getSpecialBadgeHTML(item.specialTag);
+
+        return `
+          <tr>
+            <td class="border border-slate-900 p-2 text-center font-bold align-middle">${idx + 1}</td>
+            <td class="border border-slate-900 p-2 text-left align-middle">${rhkHtml}</td>
+            <td class="border border-slate-900 p-2 text-center align-middle">
+              <div class="font-bold text-slate-950 leading-snug">${escapeHtml(item.tanggalTeks)}</div>
+              <div class="mt-1 text-slate-800">${escapeHtml(item.waktu)}</div>
+            </td>
+            <td class="border border-slate-900 p-2 text-left align-middle">${formatUraianHTML(item.uraian)}</td>
+            <td class="border border-slate-900 p-2 text-center align-middle">
+              <img src="${item.foto}" class="foto-tegas w-[150px] max-h-[160px] object-contain" alt="Dokumentasi">
+            </td>
+            <td class="border border-slate-900 p-1.5 text-center align-middle no-print font-sans">
+              <div class="flex flex-col gap-1">
+                <button type="button" onclick="bukaModalEdit('${item.id}')" class="bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200 px-1.5 py-0.5 rounded text-[11px]" title="Edit">✏️</button>
+                <button type="button" onclick="duplikatKegiatan('${item.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 px-1.5 py-0.5 rounded text-[11px]" title="Duplikat">⧉</button>
+                <button type="button" onclick="hapusSatuKegiatan('${item.id}')" class="bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-fuchsia-200 px-1.5 py-0.5 rounded text-[11px]" title="Hapus">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderGaleriArsip() {
+      const container = document.getElementById("galeriArsipContainer");
+      document.getElementById("counterArsip").innerText = `${allKegiatan.length} Foto`;
+      if (allKegiatan.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 italic py-4">Belum ada foto kegiatan ditambahkan.</p>`;
+        return;
+      }
+      const sorted = [...allKegiatan].sort((a, b) => (a.isoDate || "").localeCompare(b.isoDate || ""));
+      container.innerHTML = sorted.map(item => `
+        <div class="bg-white p-1.5 border border-pink-200 rounded-lg shadow-sm flex flex-col items-center">
+          <img src="${item.foto}" class="w-full h-16 object-cover rounded mb-1" alt="Arsip Foto">
+          <span class="text-[9px] text-slate-700 truncate w-full text-center font-bold">${item.isoDate || "-"}</span>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span class="text-[8px] bg-pink-100 text-pink-950 px-1 font-extrabold rounded">${(item.rhkList || ["RHK3"])[0]}</span>
+            <button type="button" onclick="downloadFotoZipByDate('${item.isoDate}')" class="text-[8px] bg-rose-100 hover:bg-rose-200 text-rose-950 px-1.5 py-0.5 rounded font-bold">📦 Zip</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function downloadFotoZip() {
+      if (allKegiatan.length === 0) return showToast("Belum ada foto untuk diunduh.", "warning");
+      const zip = new JSZip();
+      const nama = (document.getElementById("inpNama").value.trim() || "Wali_Asuh").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const root = zip.folder(`Foto_${kopConfig.satuan.replace(/\s+/g, "_")}_${nama}`);
+      allKegiatan.forEach((item, i) => {
+        if (!item.foto || !item.foto.includes(",")) return;
+        const folder = root.folder(item.isoDate || "Tanpa_Tanggal");
+        const base64 = item.foto.split(",")[1];
+        const ext = item.foto.substring("data:image/".length, item.foto.indexOf(";base64")) || "jpg";
+        folder.file(`Foto_${(item.rhkList || ["RHK"]).join("_")}_${i + 1}.${ext}`, base64, { base64: true });
+      });
+      zip.generateAsync({ type: "blob" }).then(blob => {
+        saveAs(blob, `Foto_Per_Hari_${nama}.zip`);
+        showToast("ZIP semua foto berhasil diunduh.", "success");
+      });
+    }
+
+    function downloadFotoZipByDate(targetDate) {
+      const filtered = allKegiatan.filter(d => d.isoDate === targetDate);
+      if (filtered.length === 0) return;
+      const zip = new JSZip();
+      const folder = zip.folder(`Foto_${targetDate}`);
+      filtered.forEach((item, i) => {
+        if (!item.foto || !item.foto.includes(",")) return;
+        const base64 = item.foto.split(",")[1];
+        const ext = item.foto.substring("data:image/".length, item.foto.indexOf(";base64")) || "jpg";
+        folder.file(`Foto_${(item.rhkList || ["RHK"]).join("_")}_${i + 1}.${ext}`, base64, { base64: true });
+      });
+      zip.generateAsync({ type: "blob" }).then(blob => {
+        saveAs(blob, `Foto_${targetDate}.zip`);
+        showToast(`ZIP tanggal ${targetDate} berhasil diunduh.`, "success");
+      });
+    }
+
+    async function hapusSatuKegiatan(id) {
+      if (!await showConfirm("Hapus baris kegiatan ini?", "Hapus Kegiatan")) return;
+      await dbDelete("kegiatan", id);
+      allKegiatan = allKegiatan.filter(k => k.id !== id);
+      await sinkronKeFileLaptopOtomatis();
+      renderTabel(); renderGaleriArsip(); updateRekapRHKPanel();
+      showToast("Kegiatan dihapus.", "info");
+    }
+
+    async function hapusSemua() {
+      const key = getShiftKey();
+      const targets = allKegiatan.filter(k => k.shiftKey === key);
+      if (targets.length === 0) return showToast("Shift ini kosong.", "warning");
+      if (!await showConfirm(`Hapus ${targets.length} kegiatan pada shift ini?`, "Hapus Shift")) return;
+      for (const t of targets) await dbDelete("kegiatan", t.id);
+      allKegiatan = allKegiatan.filter(k => k.shiftKey !== key);
+      await sinkronKeFileLaptopOtomatis();
+      renderTabel(); renderGaleriArsip(); updateRekapRHKPanel();
+      showToast("Data shift dihapus.", "info");
+    }
+
+    // =========================================================================
+    // 8. MATRIKS REKAP, CSV, PREVIEW & EXPORT PDF / WORD PER RHK & KHUSUS
+    // =========================================================================
+    function getKegiatanByBulanAndRHK(ymFilter, rhkKey, specialFilter = "") {
+      return allKegiatan
+        .filter(item => {
+          const d = item.isoDate || (item.shiftKey || "").split("__")[0] || "";
+          const matchBulan = !ymFilter || d.startsWith(ymFilter);
+          const matchRhk = Array.isArray(item.rhkList) && item.rhkList.includes(rhkKey);
+          const matchTag = !specialFilter || (item.specialTag || "reguler") === specialFilter;
+          return matchBulan && matchRhk && matchTag;
+        })
+        .sort((a, b) => ((a.isoDate || "").localeCompare(b.isoDate || "")) || (a.createdAt - b.createdAt));
+    }
+
+    function updateRekapRHKPanel() {
+      const ymFilter = document.getElementById("rekapBulanFilter").value;
+      if (ymFilter && ymFilter.includes("-")) {
+        const [y, m] = ymFilter.split("-").map(Number);
+        document.getElementById("rekapTglTtd").value = `${new Date(y, m, 0).getDate()} ${NAMA_BULAN[m]} ${y}`;
+      }
+
+      const keys = ["RHK1", "RHK2", "RHK3", "RHK4", "RHK5"];
+      let zeroCount = 0;
+
+      document.getElementById("tbodyMatriksRHK").innerHTML = keys.map(k => {
+        const info = RHK_MAP[k];
+        const items = getKegiatanByBulanAndRHK(ymFilter, k);
+        const uniqueDates = new Set(items.map(i => i.isoDate).filter(Boolean)).size;
+        if (items.length === 0) zeroCount++;
+        return `
+          <tr>
+            <td class="py-1.5 px-2 font-extrabold text-pink-100">${info.code}</td>
+            <td class="py-1.5 px-2 text-white font-medium">${info.label}</td>
+            <td class="py-1.5 px-2 text-center font-extrabold">${items.length}</td>
+            <td class="py-1.5 px-2 text-center font-semibold">${uniqueDates} hari</td>
+            <td class="py-1.5 px-2 text-center">
+              ${items.length > 0
+                ? `<span class="text-[10px] bg-white/25 text-pink-50 px-2 py-0.5 rounded-full font-extrabold">Siap</span>`
+                : `<span class="text-[10px] bg-pink-950/50 text-pink-100 px-2 py-0.5 rounded-full font-extrabold">0 Kegiatan</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("matriksWarningBadge").innerText =
+        zeroCount > 0 ? `⚠️ ${zeroCount} RHK masih 0 kegiatan pada bulan ini` : "✅ Semua 5 RHK sudah terisi";
+
+      const hvCount = getKegiatanByBulanAndRHK(ymFilter, "RHK4", "home_visit").length;
+      const rtCount = getKegiatanByBulanAndRHK(ymFilter, "RHK3", "retret").length;
+
+      const cardsRHK = keys.map(rKey => {
+        const info = RHK_MAP[rKey];
+        const count = getKegiatanByBulanAndRHK(ymFilter, rKey).length;
+        return `
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-pink-300 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase text-pink-100">${info.code}</span>
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${count > 0 ? "bg-white/25 text-white border-white/50" : "bg-pink-950/40 text-pink-200 border-white/20"}">${count} Kegiatan</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-white leading-snug">${info.label}</h3>
+              <p class="text-[11px] text-white/85 font-medium">${info.indikator}</p>
+            </div>
+            <div class="pt-2 border-t border-white/10 grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="bukaPreviewRHK('${rKey}', '')" class="bg-pink-950/50 hover:bg-pink-950 text-pink-50 border border-white/20 py-2 px-2 rounded-lg text-[11px]">👁️ Preview</button>
+              <button type="button" onclick="downloadPDFPerRHK('${rKey}', '')" class="bg-white hover:bg-pink-50 text-pink-950 py-2 px-2 rounded-lg text-[11px] font-extrabold">📄 PDF</button>
+              <button type="button" onclick="downloadWordPerRHK('${rKey}', '')" class="bg-rose-500 hover:bg-rose-600 text-white py-2 px-2 rounded-lg text-[11px] font-extrabold">📝 Word</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const cardHomeVisit = `
+        <div class="bg-pink-950/40 backdrop-blur-sm border border-pink-200/50 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-pink-200 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-pink-100">🏠 KHUSUS HOME VISIT (RHK 4)</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${hvCount > 0 ? "bg-pink-400/30 text-white border-pink-200" : "bg-pink-950/40 text-pink-200 border-white/20"}">${hvCount} Kegiatan</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-white leading-snug">Kunjungan Rumah Peserta Didik</h3>
+            <p class="text-[11px] text-white/85 font-medium">Terintegrasi ke RHK 4 dengan Pendahuluan, Tujuan &amp; Ruang Lingkup khusus Home Visit.</p>
+          </div>
+          <div class="pt-2 border-t border-white/10 grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="bukaPreviewRHK('RHK4', 'home_visit')" class="bg-pink-900/60 hover:bg-pink-900 text-white border border-white/20 py-2 px-2 rounded-lg text-[11px]">👁️ Preview</button>
+            <button type="button" onclick="downloadPDFPerRHK('RHK4', 'home_visit')" class="bg-white hover:bg-pink-50 text-pink-950 py-2 px-2 rounded-lg text-[11px] font-extrabold">📄 PDF</button>
+            <button type="button" onclick="downloadWordPerRHK('RHK4', 'home_visit')" class="bg-rose-600 hover:bg-rose-500 text-white py-2 px-2 rounded-lg text-[11px] font-extrabold">📝 Word</button>
+          </div>
+        </div>
+      `;
+
+      const cardRetret = `
+        <div class="bg-pink-950/40 backdrop-blur-sm border border-pink-200/50 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-pink-200 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-pink-100">🏕️ KHUSUS RETRET (RHK 3)</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${rtCount > 0 ? "bg-pink-400/30 text-white border-pink-200" : "bg-pink-950/40 text-pink-200 border-white/20"}">${rtCount} Kegiatan</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-white leading-snug">Pelatihan &amp; Penguatan Wali Asuh</h3>
+            <p class="text-[11px] text-white/85 font-medium">Terintegrasi ke RHK 3 dengan Pendahuluan, Tujuan &amp; Ruang Lingkup khusus Retret Wali Asuh.</p>
+          </div>
+          <div class="pt-2 border-t border-white/10 grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="bukaPreviewRHK('RHK3', 'retret')" class="bg-pink-900/60 hover:bg-pink-900 text-white border border-white/20 py-2 px-2 rounded-lg text-[11px]">👁️ Preview</button>
+            <button type="button" onclick="downloadPDFPerRHK('RHK3', 'retret')" class="bg-white hover:bg-pink-50 text-pink-950 py-2 px-2 rounded-lg text-[11px] font-extrabold">📄 PDF</button>
+            <button type="button" onclick="downloadWordPerRHK('RHK3', 'retret')" class="bg-rose-600 hover:bg-rose-500 text-white py-2 px-2 rounded-lg text-[11px] font-extrabold">📝 Word</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("gridRekapRHK").innerHTML = cardsRHK + cardHomeVisit + cardRetret;
+    }
+
+    function exportRekapCSV() {
+      const ymFilter = document.getElementById("rekapBulanFilter").value;
+      const rows = [["RHK", "Uraian RHK", "Bulan", "Jumlah Kegiatan", "Tanggal Unik"]];
+      ["RHK1", "RHK2", "RHK3", "RHK4", "RHK5"].forEach(k => {
+        const info = RHK_MAP[k];
+        const items = getKegiatanByBulanAndRHK(ymFilter, k);
+        const dates = new Set(items.map(i => i.isoDate).filter(Boolean)).size;
+        rows.push([info.code, `"${info.label}"`, ymFilter || "Semua", items.length, dates]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+      saveAs(blob, `Rekap_Matriks_RHK_${kopConfig.satuan.replace(/\s+/g, "_")}_${ymFilter || "All"}.csv`);
+      showToast("CSV rekap matriks berhasil diunduh.", "success");
+    }
+
+    function buildRHKDocumentHTML(rhkKey, specialFilter = "") {
+      const info = RHK_MAP[rhkKey];
+      if (!info) return null;
+      const ymFilter = document.getElementById("rekapBulanFilter").value;
+      const items = getKegiatanByBulanAndRHK(ymFilter, rhkKey, specialFilter);
+      const iden = getIdentitasPegawai();
+      const periodeText = formatPeriodeBulan(ymFilter);
+      const tglTtdText = document.getElementById("rekapTglTtd").value.trim() || "31 Desember 2026";
+
+      const isSpecial = specialFilter === "home_visit" || specialFilter === "retret";
+      const narasiKhusus = isSpecial ? NARASI_HALAMAN_KERJA[specialFilter] : null;
+      const docTitle = narasiKhusus ? narasiKhusus.judul : `LAPORAN RENCANA HASIL KERJA (${info.code})`;
+      const docSubTitle = narasiKhusus ? narasiKhusus.badge : info.label;
+      const pendahuluanArr = narasiKhusus ? narasiKhusus.pendahuluan : info.pendahuluan;
+      const tujuanArr = narasiKhusus ? narasiKhusus.tujuan : info.tujuan;
+      const ruangLingkupArr = narasiKhusus ? narasiKhusus.ruangLingkup : info.ruangLingkup;
+
+      const logoL = cachedLogoKemensos ? `<img src="${cachedLogoKemensos}" width="75" style="width:75px;max-height:75px;object-fit:contain;">` : "";
+      const logoR = cachedLogoSR ? `<img src="${cachedLogoSR}" width="75" style="width:75px;max-height:75px;object-fit:contain;">` : "";
+      const kopHTML = `
+        <table style="width:100%;border-collapse:collapse;border:none;border-bottom:4px double #000;margin-bottom:12pt;">
+          <tr>
+            <td style="border:none;width:16%;text-align:center;vertical-align:middle;padding-bottom:6pt;">${logoL}</td>
+            <td style="border:none;width:68%;text-align:center;vertical-align:middle;padding-bottom:6pt;font-family:Arial,Helvetica,sans-serif;">
+              <div style="font-size:13.5pt;font-weight:bold;text-transform:uppercase;">${escapeHtml(kopConfig.baris1)}</div>
+              <div style="font-size:13pt;">${escapeHtml(kopConfig.baris2)}</div>
+              <div style="font-size:13pt;">${escapeHtml(kopConfig.baris3)}</div>
+              <div style="font-size:10.5pt;">${escapeHtml(kopConfig.alamat)}</div>
+              <div style="font-size:10pt;"><b>Email :</b> <a href="mailto:${escapeHtml(kopConfig.email)}" style="color:#0000ee;text-decoration:underline;">${escapeHtml(kopConfig.email)}</a> Telp. ${escapeHtml(kopConfig.telp)}</div>
+            </td>
+            <td style="border:none;width:16%;text-align:center;vertical-align:middle;padding-bottom:6pt;">${logoR}</td>
+          </tr>
+        </table>
+      `;
+
+      const rowsHTML = items.length > 0 ? items.map((item, idx) => {
+        const lines = (item.uraian || "").split("\n").map(l => l.trim()).filter(Boolean);
+        const tagNote = item.specialTag === "home_visit"
+          ? `<div style="font-size:9.5pt;font-style:italic;color:#9d174d;margin-top:2pt;">(Keterangan Khusus: Home Visit)</div>`
+          : item.specialTag === "retret"
+            ? `<div style="font-size:9.5pt;font-style:italic;color:#9f1239;margin-top:2pt;">(Keterangan Khusus: Retret Wali Asuh)</div>`
+            : "";
+        const uraianCell = lines.length > 1
+          ? `<div style="font-weight:bold;margin-bottom:3pt;">${escapeHtml(lines[0])}</div><div>${lines.slice(1).map(l => escapeHtml(l)).join("<br>")}</div>${tagNote}`
+          : `<div>${escapeHtml(lines[0] || "")}</div>${tagNote}`;
+        return `
+          <tr>
+            <td style="border:1px solid #000;padding:5pt;text-align:center;font-weight:bold;">${idx + 1}</td>
+            <td style="border:1px solid #000;padding:5pt;text-align:center;"><b>${escapeHtml(item.tanggalTeks)}</b><br>${escapeHtml(item.waktu)}</td>
+            <td style="border:1px solid #000;padding:5pt;">${uraianCell}</td>
+            <td style="border:1px solid #000;padding:5pt;text-align:center;"><img src="${item.foto}" width="150" style="width:150px;border-radius:0;border:1px solid #000;"></td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="4" style="border:1px solid #000;padding:14pt;text-align:center;font-style:italic;">Belum ada kegiatan ${isSpecial ? (specialFilter === "home_visit" ? "Khusus Home Visit" : "Khusus Retret") : info.code} pada periode ${periodeText}.</td></tr>`;
+
+      const ttdImg = cachedTtdPetugas ? `<img src="${cachedTtdPetugas}" width="130" style="width:130px;max-height:75px;object-fit:contain;">` : `<div style="height:55pt;"></div>`;
+
+      return `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head><meta charset='utf-8'><style>@page{size:595.3pt 841.9pt;margin:36pt;}body{font-family:'Times New Roman',serif;font-size:11.5pt;color:#000;line-height:1.45;}table{width:100%;border-collapse:collapse;}.page-break{page-break-before:always;}</style></head>
+        <body>
+          ${kopHTML}
+          <div style="text-align:center;margin:12pt 0;">
+            <div style="font-size:13.5pt;font-weight:bold;text-transform:uppercase;">${escapeHtml(docTitle)}</div>
+            <div style="font-size:12pt;font-weight:bold;text-transform:uppercase;">${escapeHtml(docSubTitle)}</div>
+            <div style="font-size:11.5pt;font-weight:bold;text-transform:uppercase;">${escapeHtml(kopConfig.unitKerja)}</div>
+            <div style="font-size:11pt;font-style:italic;">Periode: ${escapeHtml(periodeText)}</div>
+          </div>
+          <table style="margin-bottom:10pt;background:#f8fafc;">
+            <tr><td style="border:1px solid #000;padding:6pt;width:24%;font-weight:bold;">Target RHK</td><td style="border:1px solid #000;padding:6pt;">${info.code} — ${escapeHtml(info.label)}</td></tr>
+            <tr><td style="border:1px solid #000;padding:6pt;font-weight:bold;">Indikator Kinerja</td><td style="border:1px solid #000;padding:6pt;">${escapeHtml(info.indikator)}</td></tr>
+            <tr><td style="border:1px solid #000;padding:6pt;font-weight:bold;">Rencana Aksi</td><td style="border:1px solid #000;padding:6pt;">${escapeHtml(info.rencanaAksi)}</td></tr>
+          </table>
+          <div style="font-weight:bold;text-transform:uppercase;margin:8pt 0 4pt;">A. PENDAHULUAN</div>
+          ${pendahuluanArr.map(p => `<p style="margin:0 0 7pt;text-align:justify;">${escapeHtml(p)}</p>`).join("")}
+          <div style="font-weight:bold;text-transform:uppercase;margin:8pt 0 4pt;">B. TUJUAN</div>
+          <ol style="margin:0 0 7pt 18pt;">${tujuanArr.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ol>
+          <div style="font-weight:bold;text-transform:uppercase;margin:8pt 0 4pt;">C. RUANG LINGKUP</div>
+          <ul style="margin:0 0 7pt 18pt;">${ruangLingkupArr.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+          <div style="font-weight:bold;text-transform:uppercase;margin:8pt 0 4pt;">D. DASAR HUKUM</div>
+          <ol style="margin:0 0 7pt 18pt;">
+            <li>UUD NRI Tahun 1945 Pasal 31.</li>
+            <li>PP Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan.</li>
+            <li>PP Nomor 44 Tahun 2017 tentang Pengasuhan Anak.</li>
+            <li>Pedoman Teknis Penyelenggaraan Sekolah Rakyat Kementerian Sosial Republik Indonesia.</li>
+          </ol>
+
+          <div class="page-break">
+            ${kopHTML}
+            <div style="font-weight:bold;text-transform:uppercase;margin-bottom:6pt;">E. HASIL PELAKSANAAN &amp; DOKUMENTASI (${items.length} Kegiatan)</div>
+            <table class="identitas-cetak" style="width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 10pt;">
+              <tbody>
+                <tr><td style="border:none;padding:2pt 0;width:105pt;font-weight:bold;">Nama</td><td style="border:none;padding:2pt 0;width:12pt;">:</td><td style="border:none;padding:2pt 0;font-weight:bold;overflow-wrap:anywhere;">${escapeHtml(iden.namaDoc)}</td></tr>
+                <tr><td style="border:none;padding:2pt 0;font-weight:bold;">NIP</td><td style="border:none;padding:2pt 0;">:</td><td style="border:none;padding:2pt 0;overflow-wrap:anywhere;">${escapeHtml(iden.nipDoc)}</td></tr>
+                <tr><td style="border:none;padding:2pt 0;font-weight:bold;">Jabatan</td><td style="border:none;padding:2pt 0;">:</td><td style="border:none;padding:2pt 0;overflow-wrap:anywhere;">${escapeHtml(iden.jabatan)}</td></tr>
+                <tr><td style="border:none;padding:2pt 0;font-weight:bold;">Instansi</td><td style="border:none;padding:2pt 0;">:</td><td style="border:none;padding:2pt 0;overflow-wrap:anywhere;">Kementerian Sosial Republik Indonesia</td></tr>
+                <tr><td style="border:none;padding:2pt 0;font-weight:bold;">Unit Kerja</td><td style="border:none;padding:2pt 0;">:</td><td style="border:none;padding:2pt 0;overflow-wrap:anywhere;">${escapeHtml(kopConfig.unitKerja)}</td></tr>
+              </tbody>
+            </table>
+            <table style="margin-bottom:12pt;">
+              <thead><tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000;padding:6pt;width:6%;">NO</th>
+                <th style="border:1px solid #000;padding:6pt;width:22%;">TANGGAL / WAKTU</th>
+                <th style="border:1px solid #000;padding:6pt;width:46%;">URAIAN KEGIATAN</th>
+                <th style="border:1px solid #000;padding:6pt;width:26%;">DOKUMENTASI</th>
+              </tr></thead>
+              <tbody>${rowsHTML}</tbody>
+            </table>
+            <div style="font-weight:bold;text-transform:uppercase;margin:8pt 0 4pt;">F. PEMBAHASAN &amp; TINDAK LANJUT</div>
+            <p style="text-align:justify;">${escapeHtml(info.pembahasan)}</p>
+            <div style="font-weight:bold;text-transform:uppercase;margin:8pt 0 4pt;">G. PENUTUP</div>
+            <p style="text-align:justify;">Demikian laporan ${escapeHtml(docTitle)} periode ${escapeHtml(periodeText)} disusun sebagai pertanggungjawaban kinerja Wali Asuh.</p>
+            <table style="border:none;margin-top:14pt;"><tr>
+              <td style="border:none;width:55%;"></td>
+              <td style="border:none;width:45%;text-align:center;">
+                <div>${escapeHtml(kopConfig.lokasiTtd)}, ${escapeHtml(tglTtdText)}</div>
+                <div style="font-weight:bold;">Yang Membuat Laporan,</div>
+                <div style="font-size:10.5pt;">${escapeHtml(iden.jabatan)}</div>
+                <div style="height:65pt;">${ttdImg}</div>
+                <div style="font-weight:bold;text-decoration:underline;">${escapeHtml(iden.namaTtd)}</div>
+                <div>${escapeHtml(iden.nipTtd)}</div>
+              </td>
+            </tr></table>
+          </div>
+        </body></html>
+      `;
+    }
+
+    function bukaPreviewRHK(rhkKey, specialFilter = "") {
+      const htmlDoc = buildRHKDocumentHTML(rhkKey, specialFilter);
+      if (!htmlDoc) return;
+      const suffix = specialFilter === "home_visit" ? " [Khusus Home Visit]" : specialFilter === "retret" ? " [Khusus Retret]" : "";
+      document.getElementById("previewModalTitle").innerText = `👁️ Pratinjau ${RHK_MAP[rhkKey].code}${suffix}`;
+      document.getElementById("previewIframe").srcdoc = htmlDoc;
+      document.getElementById("previewPrintBtn").onclick = () => downloadPDFPerRHK(rhkKey, specialFilter);
+      document.getElementById("previewWordBtn").onclick = () => downloadWordPerRHK(rhkKey, specialFilter);
+      document.getElementById("previewModal").classList.remove("hidden");
+      document.getElementById("previewModal").classList.add("flex");
+    }
+
+    function tutupModalPreview() {
+      document.getElementById("previewModal").classList.add("hidden");
+      document.getElementById("previewModal").classList.remove("flex");
+    }
+
+    function downloadWordPerRHK(rhkKey, specialFilter = "") {
+      const htmlDoc = buildRHKDocumentHTML(rhkKey, specialFilter);
+      if (!htmlDoc) return;
+      const ym = document.getElementById("rekapBulanFilter").value || "Bulanan";
+      const nama = (document.getElementById("inpNama").value.trim() || "Wali_Asuh").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const tagName = specialFilter ? `_${specialFilter}` : "";
+      const blob = new Blob(["\ufeff", htmlDoc], { type: "application/msword" });
+      saveAs(blob, `Laporan_${rhkKey}${tagName}_${kopConfig.satuan.replace(/\s+/g, "_")}_${ym}_${nama}.doc`);
+      showToast(`Word ${rhkKey}${tagName} diunduh.`, "success");
+    }
+
+    function downloadPDFPerRHK(rhkKey, specialFilter = "") {
+      const htmlDoc = buildRHKDocumentHTML(rhkKey, specialFilter);
+      if (!htmlDoc) return;
+      const win = window.open("", "_blank");
+      if (!win) return showToast("Izinkan pop-up untuk mencetak PDF.", "warning");
+      win.document.open();
+      win.document.write(htmlDoc.replace("</head>", "<style>@page{size:A4 portrait;margin:14mm}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid;page-break-inside:avoid}</style></head>"));
+      win.document.close();
+      win.onload = () => { win.focus(); setTimeout(() => win.print(), 400); };
+    }
+
+    function downloadWord() {
+      const clone = document.getElementById("exportArea").cloneNode(true);
+      clone.querySelectorAll(".no-print").forEach(el => el.remove());
+      clone.querySelectorAll("img").forEach(img => {
+        if (img.classList.contains("hidden")) return img.remove();
+        if (img.id === "imgTtdDokumen") { img.setAttribute("width", "130"); img.style.width = "130px"; }
+        else { img.setAttribute("width", "150"); img.style.width = "150px"; img.style.borderRadius = "0"; }
+      });
+      const iso = document.getElementById("shiftTanggalMulai").value || "Laporan";
+      const shift = document.getElementById("shiftPilihan").value.split("|")[0].trim().replace(/\s+/g, "_");
+      const nama = (document.getElementById("inpNama").value.trim() || "Wali_Asuh").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const htmlWord = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>@page{size:595.3pt 841.9pt;margin:36pt;}body{font-family:'Times New Roman',serif;font-size:11.5pt;color:#000;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5pt;vertical-align:middle;}.page-break{page-break-before:always;}</style></head><body>${clone.innerHTML}</body></html>`;
+      saveAs(new Blob(["\ufeff", htmlWord], { type: "application/msword" }), `Laporan_Harian_${kopConfig.satuan.replace(/\s+/g, "_")}_${iso}_${shift}_${nama}.doc`);
+      showToast("Word harian berhasil diunduh.", "success");
+    }
+
+    // =========================================================================
+    // 9. INISIALISASI (AUTO-SEED DATA DEFAULT PEGAWAI DARI FOTO)
+    // =========================================================================
+    async function muatUlangSemuaDariDB() {
+      kopConfig = { ...PRESET_KOP.samarinda2 };
+      await dbPut("pengaturan", { key: "kopConfig", value: kopConfig });
+
+      const savedProfil = await dbGet("pengaturan", "profil");
+      if (savedProfil && savedProfil.nama) {
+        document.getElementById("inpNama").value = savedProfil.nama;
+        document.getElementById("inpNip").value = savedProfil.nip || "";
+        document.getElementById("inpJabatan").value = savedProfil.jabatan || DEFAULT_PROFIL.jabatan;
+      } else {
+        document.getElementById("inpNama").value = DEFAULT_PROFIL.nama;
+        document.getElementById("inpNip").value = DEFAULT_PROFIL.nip;
+        document.getElementById("inpJabatan").value = DEFAULT_PROFIL.jabatan;
+        await dbPut("pengaturan", { key: "profil", ...DEFAULT_PROFIL });
+      }
+      perbaruiTampilanProfil();
+
+      const savedMode = await dbGet("pengaturan", "activeModeHalaman");
+      activeModeHalaman = (savedMode && savedMode.value) ? savedMode.value : "reguler";
+      document.getElementById("modeHalamanKerja").value = activeModeHalaman;
+      const modeRadio = document.querySelector(`input[name="specialTag"][value="${activeModeHalaman}"]`);
+      if (modeRadio) modeRadio.checked = true;
+      renderHalamanKerjaNarasi(activeModeHalaman);
+
+      const savedTemplates = await dbGet("pengaturan", "customTemplates");
+      customTemplates = (savedTemplates && Array.isArray(savedTemplates.value)) ? savedTemplates.value : [];
+      renderTemplateSelect();
+
+      const savedWm = await dbGet("pengaturan", "watermarkEnabled");
+      watermarkEnabled = !!(savedWm && savedWm.value);
+      document.getElementById("toggleWatermark").checked = watermarkEnabled;
+
+      const backupAt = await dbGet("pengaturan", "lastBackupAt");
+      renderBackupReminderBadge(backupAt ? backupAt.value : "");
+
+      const logoK = await dbGet("pengaturan", "logoKemensos");
+      if (logoK) cachedLogoKemensos = logoK.value;
+      const logoS = await dbGet("pengaturan", "logoSR");
+      if (logoS) cachedLogoSR = logoS.value;
+      const ttdP = await dbGet("pengaturan", "ttdPetugas");
+      if (ttdP) terapkanGambarVisual("ttdPetugas", ttdP.value);
+
+      const savedShift = await dbGet("pengaturan", "activeShift");
+      let activeIso = "";
+      if (savedShift && savedShift.isoStart) {
+        activeIso = savedShift.isoStart;
+        document.getElementById("shiftTanggalMulai").value = savedShift.isoStart;
+        document.getElementById("shiftPilihan").value = savedShift.shiftVal;
+      } else {
+        const now = new Date();
+        activeIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        document.getElementById("shiftTanggalMulai").value = activeIso;
+      }
+      document.getElementById("rekapBulanFilter").value = activeIso.slice(0, 7);
+
+      const savedTglTtd = await dbGet("pengaturan", "tglTtd");
+      if (savedTglTtd && savedTglTtd.value) {
+        document.getElementById("inpTglTtd").value = savedTglTtd.value;
+        document.getElementById("inpTglTtd").dataset.manualEdited = "true";
+      }
+
+      allKegiatan = await dbGetAll("kegiatan");
+      await ubahPeriodeShift();
+      renderGaleriArsip();
+      updateRekapRHKPanel();
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        await initDB();
+        await muatUlangSemuaDariDB();
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menginisialisasi database: " + err.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>
